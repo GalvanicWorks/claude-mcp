@@ -27,7 +27,7 @@ The connector has the rights of the account it is signed in with.
 - **The boat's data:** position, track, logbook, alerts and maintenance records.
 
 On board, on the boat's Wi-Fi, a crew member may read. Ashore, the connector reaches the boat
-only with an owner account. An owner who wants the connector to have fewer rights creates a new
+only with an owner or observer account of the boat. An owner who wants the connector to have fewer rights creates a new
 account, registers it on the boat as an observer, and signs the connector in with that account.
 
 ## 4. Where the data goes
