@@ -157,6 +157,11 @@ export const SESSION_KEYS = [
   'gwjwt_expires_at',
   'user_uuid',
   'selected_boat',
+  // Doc 0132 WP-C4: the local certificate (key and leaves written together, one transaction).
+  'node_key_pem',
+  'node_cert_kid',
+  'node_leaves',
+  'node_refused_set',
 ] as const;
 export type SessionKey = (typeof SESSION_KEYS)[number];
 

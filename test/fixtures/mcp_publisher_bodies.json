@@ -1,0 +1,2247 @@
+{
+  "schema": "gw-mcp-publisher-bodies",
+  "version": 1,
+  "source": "test/core/services/mqtt/mcp_publisher_fixture_test.dart",
+  "mqtt": [
+    {
+      "tool": "voice_command",
+      "dart": "sendCheckUpdate",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "check_update"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"check_update\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "requestDeviceStatus",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "publish_status"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"publish_status\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendIdentify",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "identify"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"identify\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendReboot",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "reboot"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"reboot\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendVolumeCommand",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "set_volume",
+        "args": {
+          "percent": 75,
+          "announce": true
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"set_volume\",\"percent\":75,\"announce\":true}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "setVolumeTarget",
+      "args": {
+        "voice": "gw-gv-2622-0002",
+        "verb": "set_volume",
+        "args": {
+          "percent": 40,
+          "announce": false
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+      "payload": "{\"command\":\"set_volume\",\"percent\":40,\"announce\":false}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendSetBoatCommand",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "set_boat",
+        "args": {
+          "boat_uuid": "b0a7c0de-0000-4000-8000-000000000001",
+          "boat_name": "Andrew"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"set_boat\",\"boat_uuid\":\"b0a7c0de-0000-4000-8000-000000000001\",\"boat_name\":\"Andrew\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendUpdateBoat",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "update_boat",
+        "args": {
+          "plan_id": "p-1",
+          "channel": "beta",
+          "target_version": "0.97",
+          "bundle_url": "https://192.168.1.5:8080/b.raucb"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"update_boat\",\"plan_id\":\"p-1\",\"channel\":\"beta\",\"target_version\":\"0.97\",\"bundle_url\":\"https://192.168.1.5:8080/b.raucb\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendUpdateBoat(no channel)",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "update_boat",
+        "args": {
+          "plan_id": "p-2",
+          "target_version": "0.97"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"update_boat\",\"plan_id\":\"p-2\",\"target_version\":\"0.97\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendSetChannel",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "set_channel",
+        "args": {
+          "channel": "beta",
+          "device_ids": [
+            "GW-GV-2622-0002",
+            "GW-GV-2622-0003"
+          ]
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"set_channel\",\"channel\":\"beta\",\"request_id\":\"39d13bef-7be0-4f6b-8591-261ff857b24a\",\"copies\":[{\"device_id\":\"gw-gv-2622-0003\",\"payload\":{\"command\":\"set_channel\",\"channel\":\"beta\",\"request_id\":\"39d13bef-7be0-4f6b-8591-261ff857b24a\"}}]}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "request_id": "39d13bef-7be0-4f6b-8591-261ff857b24a"
+      }
+    },
+    {
+      "tool": "voice_command",
+      "dart": "requestWifiScan",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_scan"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_scan\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiChange",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_change",
+        "args": {
+          "ssid": "Marina \"5\"",
+          "psk": "p\\ss/é"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_change\",\"ssid\":\"Marina \\\"5\\\"\",\"psk\":\"p\\\\ss/é\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiChangeBoat",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_change_boat",
+        "args": {
+          "ssid": "Boat",
+          "psk": "secret12"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_change_boat\",\"ssid\":\"Boat\",\"psk\":\"secret12\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiSealBoatNetwork",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_seal_boat_network",
+        "args": {
+          "for": "gw-gv-2622-0003",
+          "cert": "Y2VydA",
+          "key": "a2V5"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_seal_boat_network\",\"for\":\"gw-gv-2622-0003\",\"cert\":\"Y2VydA\",\"key\":\"a2V5\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiApPasswordKey",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_ap_password_key"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_ap_password_key\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiApPasswordChange",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_ap_password_change",
+        "args": {
+          "sealed": "c2VhbGVk"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_ap_password_change\",\"sealed\":\"c2VhbGVk\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiForget",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_forget"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_forget\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "requestSavedNetworks",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_list_saved"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_list_saved\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiSetOrder",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_set_order",
+        "args": {
+          "ssids": [
+            "Boat",
+            "Marina"
+          ]
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_set_order\",\"ssids\":[\"Boat\",\"Marina\"]}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendForgetNetwork",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_forget_ssid",
+        "args": {
+          "ssid": "Marina"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_forget_ssid\",\"ssid\":\"Marina\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendWifiSwitch",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "verb": "wifi_switch",
+        "args": {
+          "ssid": "Boat"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_switch\",\"ssid\":\"Boat\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_command",
+      "dart": "sendApMode",
+      "args": {
+        "voice": "gw-gv-2622-0002",
+        "verb": "wifi_ap_mode",
+        "args": {
+          "enable": true
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+      "payload": "{\"command\":\"wifi_ap_mode\",\"enable\":true}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_config_set",
+      "dart": "sendCaptainConfigUpdate",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "changes": {
+          "captain_name": "Ana",
+          "wind_alarm_kn": 25.5,
+          "quiet": true,
+          "count": 3
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/config/set",
+      "payload": "{\"captain_name\":\"Ana\",\"wind_alarm_kn\":25.5,\"quiet\":true,\"count\":3}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_config_set",
+      "dart": "sendLocationCommand",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "changes": {
+          "location": "aft"
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/config/set",
+      "payload": "{\"location\":\"aft\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_config_set",
+      "dart": "sendIgnoreSourceRule",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "changes": {
+          "ignore_nmea_source": {
+            "op": "add",
+            "source_address": 3,
+            "pgn": null,
+            "instance": null,
+            "note": "old GPS"
+          }
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/config/set",
+      "payload": "{\"ignore_nmea_source\":{\"op\":\"add\",\"source_address\":3,\"pgn\":null,\"instance\":null,\"note\":\"old GPS\"}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_config_set",
+      "dart": "sendInstrumentSource",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "changes": {
+          "instrument_source": {
+            "role": "source_position",
+            "device": "1151.2042248"
+          }
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/config/set",
+      "payload": "{\"instrument_source\":{\"role\":\"source_position\",\"device\":\"1151.2042248\"}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_param_set",
+      "dart": "paramWriter.set",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "key": "led.full_dark",
+        "value": true
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/param/set",
+      "payload": "{\"rid\":\"585803a4-34b9-4717-8026-5787e6ec1c8a\",\"set\":{\"led.full_dark\":true}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "rid": "585803a4-34b9-4717-8026-5787e6ec1c8a"
+      }
+    },
+    {
+      "tool": "voice_time_set",
+      "dart": "sendTimeSync",
+      "args": {
+        "voice": "GW-GV-2622-0002"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/time/set",
+      "payload": "{\"utc\":\"2026-12-14T19:47:41.572525Z\",\"source\":\"app\",\"timestamp_ms\":1797277661572}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "utc": "2026-12-14T19:47:41.572525Z",
+        "timestamp_ms": 1797277661572
+      }
+    },
+    {
+      "tool": "captain_settings_set",
+      "dart": "sendCaptainHatConfirmed",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "op": "set",
+        "captain_uid": "u-cap",
+        "captain_name": "Ana",
+        "by_uid": "u-owner"
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/settings/captain/set",
+      "payload": "{\"op\":\"set\",\"captain_uid\":\"u-cap\",\"captain_name\":\"Ana\",\"by_uid\":\"u-owner\",\"req_id\":\"u-owner_1797277661655650\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "req_id": "u-owner_1797277661655650"
+      }
+    },
+    {
+      "tool": "captain_settings_set",
+      "dart": "sendCaptainHatConfirmed(clear)",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "op": "clear",
+        "by_uid": "u-owner"
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/settings/captain/set",
+      "payload": "{\"op\":\"clear\",\"by_uid\":\"u-owner\",\"req_id\":\"u-owner_1797277661740226\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "req_id": "u-owner_1797277661740226"
+      }
+    },
+    {
+      "tool": "person_keys_deliver",
+      "dart": "publishPersonKeys",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "key_att": "eyJ2IjoxLCJ1c2VyX3V1aWQiOiIwYjZmMmMxZS02YTUxLTRjN2UtOWE0My0yZDFlNWY3YThiMDQiLCJrZXlzIjpbeyJraWQiOiJFUWhtU2MwLVhSaVNJQXBDQUxGbHUtcGNuNXRIeW9ONUxVLWFIdkRjaVNFIiwicHViIjoiTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFamxNN2I2Q19lMFlsdXpCbWZBSDdZSDc1LUxpb0QtOWJNQVlvY0RHSHNxTno2eDI5NERNWU5tMEduNE9tOVpBQVU4YzJNOHNFR3lIRlhocUd3ZlFBdEEifV0sImF0dF9zZXEiOjMsImlzc3Vlcl9raWQiOiJpc3N1ZXIiLCJzaWciOiJzaWcifQ"
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/settings/person_keys",
+      "payload": "{\"key_att\":\"eyJ2IjoxLCJ1c2VyX3V1aWQiOiIwYjZmMmMxZS02YTUxLTRjN2UtOWE0My0yZDFlNWY3YThiMDQiLCJrZXlzIjpbeyJraWQiOiJFUWhtU2MwLVhSaVNJQXBDQUxGbHUtcGNuNXRIeW9ONUxVLWFIdkRjaVNFIiwicHViIjoiTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFamxNN2I2Q19lMFlsdXpCbWZBSDdZSDc1LUxpb0QtOWJNQVlvY0RHSHNxTno2eDI5NERNWU5tMEduNE9tOVpBQVU4YzJNOHNFR3lIRlhocUd3ZlFBdEEifV0sImF0dF9zZXEiOjMsImlzc3Vlcl9raWQiOiJpc3N1ZXIiLCJzaWciOiJzaWcifQ\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "boat_record_deliver",
+      "dart": "deliverBoatRecord",
+      "args": {
+        "voice": "GW-GV-2622-0002"
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/boat_record/deliver",
+      "payload": "{\"v\":1,\"boat_uuid\":\"b\",\"sig\":\"x\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "record": "{\"v\":1,\"boat_uuid\":\"b\",\"sig\":\"x\"}"
+      }
+    },
+    {
+      "tool": "voice_messages_set",
+      "dart": "sendVoiceMessagesConfirmed",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "by_uid": "u-owner",
+        "set": [
+          {
+            "scope": "block",
+            "name": "navigation",
+            "state": "off"
+          },
+          {
+            "scope": "alarm",
+            "name": "ANC_003",
+            "state": "off_until",
+            "until_ms": 1765756800000
+          }
+        ]
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/voice_messages/set",
+      "payload": "{\"rid\":\"6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b\",\"by_uid\":\"u-owner\",\"sent_ms\":1765700000000,\"set\":[{\"scope\":\"block\",\"name\":\"navigation\",\"state\":\"off\"},{\"scope\":\"alarm\",\"name\":\"ANC_003\",\"state\":\"off_until\",\"until_ms\":1765756800000}]}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "rid": "6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+        "sent_ms": 1765700000000
+      }
+    },
+    {
+      "tool": "logs_tail",
+      "dart": "collectDeviceLogs",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "window_s": 900
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/logs/tail/request",
+      "payload": "{\"request_id\":\"logs_GW-GV-2622-0002_1797277662097\",\"from_ts\":1797276762,\"to_ts\":1797277662}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "request_id": "logs_GW-GV-2622-0002_1797277662097",
+        "from_ts": 1797276762,
+        "to_ts": 1797277662
+      }
+    },
+    {
+      "tool": "telemetry_history_request",
+      "dart": "requestWindHistory",
+      "args": {
+        "voice": "gw-gv-2622-0002",
+        "kind": "wind",
+        "from": 1765600000000,
+        "to": 1765700000000,
+        "limit": 200
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/telemetry/wind/history/request",
+      "payload": "{\"request_id\":\"telemetry_1_1797277662181\",\"from\":1765600000000,\"to\":1765700000000,\"limit\":200}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "request_id": "telemetry_1_1797277662181"
+      }
+    },
+    {
+      "tool": "telemetry_history_request",
+      "dart": "requestWindHistory(defaults)",
+      "args": {
+        "voice": "gw-gv-2622-0002",
+        "kind": "wind"
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/telemetry/wind/history/request",
+      "payload": "{\"request_id\":\"telemetry_1_1797277662264\",\"limit\":1000}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "request_id": "telemetry_1_1797277662264"
+      }
+    },
+    {
+      "tool": "telemetry_history_request",
+      "dart": "requestBraceletRssiHistory",
+      "args": {
+        "voice": "gw-gv-2622-0002",
+        "kind": "bracelet",
+        "mac": "AA:BB:CC:DD:EE:01"
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/telemetry/bracelet/history/request",
+      "payload": "{\"request_id\":\"bracelet_AA_BB_CC_DD_EE_01_1797277662347\",\"parameter\":\"bracelet\",\"mac\":\"AA:BB:CC:DD:EE:01\",\"from_ts\":1797274062347,\"to_ts\":1797277662347,\"max_points\":500}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "request_id": "bracelet_AA_BB_CC_DD_EE_01_1797277662347",
+        "from_ts": 1797274062347,
+        "to_ts": 1797277662347
+      }
+    },
+    {
+      "tool": "telemetry_history_request",
+      "dart": "requestVoiceMetricsHistory",
+      "args": {
+        "voice": "gw-gv-2622-0002",
+        "kind": "system_metrics",
+        "max_points": 100
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/telemetry/system_metrics/history/request",
+      "payload": "{\"request_id\":\"system_metrics_1797277662430\",\"parameter\":\"system_metrics\",\"from_ts\":1797191262430,\"to_ts\":1797277662430,\"max_points\":100}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "request_id": "system_metrics_1797277662430",
+        "from_ts": 1797191262430,
+        "to_ts": 1797277662430
+      }
+    },
+    {
+      "tool": "telemetry_history_request",
+      "dart": "requestAlertHistory",
+      "args": {
+        "voice": "gw-gv-2622-0002",
+        "kind": "alerts",
+        "offset": 10,
+        "limit": 20,
+        "unacknowledged_only": true
+      },
+      "topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/telemetry/alerts/history/request",
+      "payload": "{\"request_id\":\"alerts_1797277662513\",\"parameter\":\"alerts\",\"offset\":10,\"limit\":20,\"unacknowledged_only\":true}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "request_id": "alerts_1797277662513"
+      }
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorDrop",
+      "args": {
+        "action": "drop"
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"drop\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorWeigh",
+      "args": {
+        "action": "weigh"
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"weigh\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorStartRetrieval",
+      "args": {
+        "action": "retrieve"
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"retrieve\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetChainLength",
+      "args": {
+        "action": "set_chain",
+        "length_m": 30
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_chain\",\"length_m\":30.0}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetChainLength(fraction)",
+      "args": {
+        "action": "set_chain",
+        "length_m": 32.5
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_chain\",\"length_m\":32.5}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetPosition",
+      "args": {
+        "action": "set_position",
+        "lat": 43.7,
+        "lon": 7,
+        "radius_m": 40
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_position\",\"lat\":43.7,\"lon\":7.0,\"radius_m\":40.0}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetPosition(no radius)",
+      "args": {
+        "action": "set_position",
+        "lat": -0.5,
+        "lon": 12.25
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_position\",\"lat\":-0.5,\"lon\":12.25}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetBuoyMode",
+      "args": {
+        "action": "set_buoy",
+        "enabled": true
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_buoy\",\"enabled\":true}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetState",
+      "args": {
+        "action": "set_state",
+        "state": "harbour"
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_state\",\"state\":\"harbour\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorPreventAutoAnchoring",
+      "args": {
+        "action": "prevent_auto_anchoring",
+        "enabled": true,
+        "duration_minutes": 720
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"prevent_auto_anchoring\",\"enabled\":true,\"duration_minutes\":720}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorPreventAutoAnchoring(0)",
+      "args": {
+        "action": "prevent_auto_anchoring",
+        "enabled": false,
+        "duration_minutes": 0
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"prevent_auto_anchoring\",\"enabled\":false}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetScopeRatio",
+      "args": {
+        "action": "set_scope_ratio",
+        "scope_ratio": 5
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_scope_ratio\",\"scope_ratio\":5.0}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetAnchorAlarms",
+      "args": {
+        "action": "set_anchor_alarms",
+        "wind_speed": {
+          "enabled": true,
+          "alarm_kn": 30
+        },
+        "pressure": {
+          "enabled": false,
+          "alarm_hpa_3h": 2.5
+        },
+        "swing_angle": {
+          "enabled": true,
+          "port_deg": 45,
+          "stbd_deg": 50.5
+        },
+        "depth": {
+          "enabled": true,
+          "min_m": 3
+        },
+        "harbour_wind": {
+          "enabled": false,
+          "alarm_kn": 25
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_anchor_alarms\",\"wind_speed\":{\"enabled\":true,\"alarm_kn\":30.0},\"pressure\":{\"enabled\":false,\"alarm_hpa_3h\":2.5},\"swing_angle\":{\"enabled\":true,\"port_deg\":45.0,\"stbd_deg\":50.5},\"depth\":{\"enabled\":true,\"min_m\":3.0},\"harbour_wind\":{\"enabled\":false,\"alarm_kn\":25.0}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetAnchorAlarms(depth only)",
+      "args": {
+        "action": "set_anchor_alarms",
+        "depth": {
+          "enabled": false,
+          "min_m": 2.2
+        }
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_anchor_alarms\",\"depth\":{\"enabled\":false,\"min_m\":2.2}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "anchor_command",
+      "dart": "anchorSetChainProperties",
+      "args": {
+        "action": "set_chain_props",
+        "chain_size_mm": 10,
+        "stainless": false
+      },
+      "topic": "gw/v1/galvanicvoice/local/anchor/command",
+      "payload": "{\"action\":\"set_chain_props\",\"chain_size_mm\":10,\"stainless\":false}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "depth_mode_set",
+      "dart": "setDepthMode",
+      "args": {
+        "enabled": true
+      },
+      "topic": "gw/v1/galvanicvoice/local/depth_mode",
+      "payload": "{\"enabled\":true}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "crew_reminder",
+      "dart": "sendReminderCrewToggle",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "crew_id": "c1",
+        "enabled": false
+      },
+      "topic": "gw/v1/GW-GV-2622-0002/reminder/crew/c1",
+      "payload": "{\"enabled\":false,\"changed_by\":\"app\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "nmea_inventory_get",
+      "dart": "requestPgnInventoryAll",
+      "args": {
+        "voice": "GW-GV-2622-0002"
+      },
+      "topic": "gw/v1/GW-GV-2622-0002/nmea/inventory/get",
+      "payload": "{}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "nmea_sources_get",
+      "dart": "requestInstrumentSources",
+      "args": {
+        "voice": "GW-GV-2622-0002"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/nmea/sources/get",
+      "payload": "{}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "alert_acknowledge",
+      "dart": "sendAlertAckConfirmed",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "code": "ANC-003",
+        "by": "Ana",
+        "role": "captain",
+        "uid": "u-cap"
+      },
+      "topic": "gw/v1/GW-GV-2622-0002/alerts/app_ack",
+      "payload": "{\"code\":\"ANC-003\",\"by\":\"Ana\",\"role\":\"captain\",\"uid\":\"u-cap\",\"ts\":1797277664174}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277664174
+      }
+    },
+    {
+      "tool": "alert_acknowledge",
+      "dart": "sendAlertAckConfirmed(no uid)",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "code": "MOB_025",
+        "by": "Ana",
+        "role": "owner"
+      },
+      "topic": "gw/v1/GW-GV-2622-0002/alerts/app_ack",
+      "payload": "{\"code\":\"MOB_025\",\"by\":\"Ana\",\"role\":\"owner\",\"ts\":1797277664257}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277664257
+      }
+    },
+    {
+      "tool": "bracelet_command",
+      "dart": "braceletBuzz",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01",
+        "command": "BUZZ"
+      },
+      "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+      "payload": "{\"type\":\"BUZZ\",\"duration_ms\":2000}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "bracelet_command",
+      "dart": "braceletStop",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01",
+        "command": "STOP",
+        "duration_ms": 0
+      },
+      "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+      "payload": "{\"type\":\"STOP\",\"duration_ms\":0}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "bracelet_command",
+      "dart": "sendBraceletCommand",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01",
+        "command": "ALARM",
+        "duration_ms": 5000
+      },
+      "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+      "payload": "{\"type\":\"ALARM\",\"duration_ms\":5000}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "bracelet_list",
+      "dart": "requestBraceletList",
+      "args": {
+        "voice": "GW-GV-2622-0002"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/bracelet/list/request",
+      "payload": "{}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "bracelet_register",
+      "dart": "registerBracelet",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "mac": "AA:BB:CC:DD:EE:01",
+        "serial": "GW-GP-2601-0001"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/bracelet/register",
+      "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"serial\":\"GW-GP-2601-0001\",\"registered_at\":\"2026-12-14T19:47:44.676049Z\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {
+        "registered_at": "2026-12-14T19:47:44.676049Z"
+      }
+    },
+    {
+      "tool": "bracelet_unregister",
+      "dart": "unregisterBracelet",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "mac": "AA:BB:CC:DD:EE:01"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/bracelet/unregister",
+      "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_register",
+      "dart": "registerVoice",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "target": "GW-GV-2622-0003",
+        "reg_epoch": "e1",
+        "reg_count": 2
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/voice/register",
+      "payload": "{\"device_id\":\"GW-GV-2622-0003\",\"reg_epoch\":\"e1\",\"reg_count\":2}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_register",
+      "dart": "registerVoice(unnamed)",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "target": "GW-GV-2622-0003"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/voice/register",
+      "payload": "{\"device_id\":\"GW-GV-2622-0003\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "voice_unregister",
+      "dart": "unregisterVoice",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "target": "GW-GV-2622-0003"
+      },
+      "topic": "gw/v1/galvanicvoice/GW-GV-2622-0002/voice/unregister",
+      "payload": "{\"device_id\":\"GW-GV-2622-0003\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "commissioning_buzz",
+      "dart": "buzzBracelet",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01"
+      },
+      "topic": "gw/v1/commissioning/buzz",
+      "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"ring_type\":6}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "commissioning_buzz",
+      "dart": "beepBracelet",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01",
+        "ring_type": 1
+      },
+      "topic": "gw/v1/commissioning/buzz",
+      "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"ring_type\":1}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "commissioning_assign_crew",
+      "dart": "assignBraceletToCrewMember",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01",
+        "crew_name": "  Ana Maria Rossi",
+        "crew_id": "c1",
+        "actor": "Piero Zucchelli"
+      },
+      "topic": "gw/v1/commissioning/assign_crew",
+      "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c1\",\"actor\":\"Piero\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "commissioning_assign_crew",
+      "dart": "assignBraceletToCrewMember(no id)",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01",
+        "crew_name": "Ana"
+      },
+      "topic": "gw/v1/commissioning/assign_crew",
+      "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "commissioning_release_crew",
+      "dart": "releaseBraceletCrewAssignment",
+      "args": {
+        "mac": "AA:BB:CC:DD:EE:01",
+        "actor": " Piero Z "
+      },
+      "topic": "gw/v1/commissioning/release_crew",
+      "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"actor\":\"Piero Z\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "fleet_config_set",
+      "dart": "publishFleetPriority",
+      "args": {
+        "devices": [
+          {
+            "device_id": "gw-gv-2622-0002",
+            "priority": 1,
+            "enabled": true,
+            "user_assigned": true
+          },
+          {
+            "device_id": "gw-gv-2622-0003",
+            "priority": 2,
+            "enabled": false,
+            "user_assigned": false
+          }
+        ],
+        "app_push": true
+      },
+      "topic": "gw/v1/config/fleet",
+      "payload": "{\"version\":1,\"app_push\":true,\"devices\":[{\"device_id\":\"gw-gv-2622-0002\",\"priority\":1,\"enabled\":true,\"user_assigned\":true},{\"device_id\":\"gw-gv-2622-0003\",\"priority\":2,\"enabled\":false,\"user_assigned\":false}]}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {
+        "version": 1
+      }
+    },
+    {
+      "tool": "fleet_config_set",
+      "dart": "setDeviceStandby",
+      "args": {
+        "devices": [
+          {
+            "device_id": "gw-gv-2622-0002",
+            "priority": 1,
+            "enabled": true,
+            "user_assigned": true
+          },
+          {
+            "device_id": "gw-gv-2622-0003",
+            "priority": 2,
+            "enabled": true,
+            "user_assigned": false
+          }
+        ],
+        "app_push": true
+      },
+      "topic": "gw/v1/config/fleet",
+      "payload": "{\"version\":1,\"app_push\":true,\"devices\":[{\"device_id\":\"gw-gv-2622-0002\",\"priority\":1,\"enabled\":true,\"user_assigned\":true},{\"device_id\":\"gw-gv-2622-0003\",\"priority\":2,\"enabled\":true,\"user_assigned\":false}]}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {
+        "version": 1
+      }
+    },
+    {
+      "tool": "sync_request_snapshot",
+      "dart": "requestBoatSnapshot",
+      "args": {},
+      "topic": "gw/v1/sync/request_snapshot",
+      "payload": "{\"from\":\"app\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "waypoints_command",
+      "dart": "waypointCreate",
+      "args": {
+        "action": "create",
+        "waypoint": {
+          "id": "0c9a1f3e-1111-4222-8333-444455556666",
+          "name": "Reef",
+          "lat": 43.25,
+          "lon": 7.5,
+          "icon": "rock"
+        }
+      },
+      "topic": "gw/v1/nav/waypoints/cmd",
+      "payload": "{\"action\":\"create\",\"waypoint\":{\"id\":\"0c9a1f3e-1111-4222-8333-444455556666\",\"name\":\"Reef\",\"lat\":43.25,\"lon\":7.5,\"icon\":\"rock\"}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "waypoints_command",
+      "dart": "waypointUpdate",
+      "args": {
+        "action": "update",
+        "waypoint": {
+          "id": "0c9a1f3e-1111-4222-8333-444455556666",
+          "name": "Reef 2"
+        }
+      },
+      "topic": "gw/v1/nav/waypoints/cmd",
+      "payload": "{\"action\":\"update\",\"waypoint\":{\"id\":\"0c9a1f3e-1111-4222-8333-444455556666\",\"name\":\"Reef 2\"}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "waypoints_command",
+      "dart": "waypointDelete",
+      "args": {
+        "action": "delete",
+        "id": "w1"
+      },
+      "topic": "gw/v1/nav/waypoints/cmd",
+      "payload": "{\"action\":\"delete\",\"id\":\"w1\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "waypoints_command",
+      "dart": "waypointReorder",
+      "args": {
+        "action": "reorder",
+        "ids": [
+          "w2",
+          "w1"
+        ]
+      },
+      "topic": "gw/v1/nav/waypoints/cmd",
+      "payload": "{\"action\":\"reorder\",\"ids\":[\"w2\",\"w1\"]}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "routes_command",
+      "dart": "routeCreate",
+      "args": {
+        "action": "create",
+        "route": {
+          "id": "r1",
+          "name": "Home",
+          "waypoint_ids": [
+            "w1",
+            "w2"
+          ],
+          "xte_tolerance_pct": 0.1
+        }
+      },
+      "topic": "gw/v1/nav/routes/cmd",
+      "payload": "{\"action\":\"create\",\"route\":{\"id\":\"r1\",\"name\":\"Home\",\"waypoint_ids\":[\"w1\",\"w2\"],\"xte_tolerance_pct\":0.1}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "routes_command",
+      "dart": "routeUpdate",
+      "args": {
+        "action": "update",
+        "route": {
+          "id": "r1",
+          "name": "Back"
+        }
+      },
+      "topic": "gw/v1/nav/routes/cmd",
+      "payload": "{\"action\":\"update\",\"route\":{\"id\":\"r1\",\"name\":\"Back\"}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "routes_command",
+      "dart": "routeDelete",
+      "args": {
+        "action": "delete",
+        "id": "r1"
+      },
+      "topic": "gw/v1/nav/routes/cmd",
+      "payload": "{\"action\":\"delete\",\"id\":\"r1\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "routes_command",
+      "dart": "routeSetActive",
+      "args": {
+        "action": "set_active",
+        "id": "r1"
+      },
+      "topic": "gw/v1/nav/routes/cmd",
+      "payload": "{\"action\":\"set_active\",\"id\":\"r1\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "routes_command",
+      "dart": "routeSetActive(null)",
+      "args": {
+        "action": "set_active"
+      },
+      "topic": "gw/v1/nav/routes/cmd",
+      "payload": "{\"action\":\"set_active\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "zonewalk_control",
+      "dart": "publishZoneWalkControl",
+      "args": {
+        "kind": "flag",
+        "place_id": "saloon"
+      },
+      "topic": "gw/v1/zonewalk/walk",
+      "payload": "{\"kind\":\"flag\",\"place_id\":\"saloon\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "zonewalk_control",
+      "dart": "publishZoneWalkControl(arm)",
+      "args": {
+        "kind": "arm"
+      },
+      "topic": "gw/v1/zonewalk/walk",
+      "payload": "{\"kind\":\"arm\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "sail_inventory_set",
+      "dart": "publishSailInventoryCommand",
+      "args": {
+        "inventory": {
+          "sails": [
+            {
+              "id": "main",
+              "area_m2": 30.5
+            }
+          ],
+          "presets": []
+        }
+      },
+      "topic": "gw/v1/command/sail_inventory",
+      "payload": "{\"sails\":[{\"id\":\"main\",\"area_m2\":30.5}],\"presets\":[]}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "polar_filter_set",
+      "dart": "publishPolarFilterCommand",
+      "args": {
+        "mode": "true_wind",
+        "motor_filter": "all"
+      },
+      "topic": "gw/v1/command/polar_filter",
+      "payload": "{\"mode\":\"true_wind\",\"motor_filter\":\"all\",\"ts\":1797277686759}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277686759
+      }
+    },
+    {
+      "tool": "sailing_state_set",
+      "dart": "publishSailChoiceCommand",
+      "args": {
+        "sail_config": 3,
+        "preset": "Reef 1"
+      },
+      "topic": "gw/v1/command/sailing_state",
+      "payload": "{\"sail_config\":3,\"preset\":\"Reef 1\",\"ts\":1797277686843}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277686843
+      }
+    },
+    {
+      "tool": "sailing_state_set",
+      "dart": "publishSailChoiceCommand(null preset)",
+      "args": {
+        "sail_config": 1,
+        "preset": null
+      },
+      "topic": "gw/v1/command/sailing_state",
+      "payload": "{\"sail_config\":1,\"preset\":null,\"ts\":1797277686926}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277686926
+      }
+    },
+    {
+      "tool": "sailing_state_set",
+      "dart": "publishEngineCommand",
+      "args": {
+        "engine_on": true
+      },
+      "topic": "gw/v1/command/sailing_state",
+      "payload": "{\"engine_on\":true,\"ts\":1797277687009}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277687009
+      }
+    },
+    {
+      "tool": "sailing_state_set",
+      "dart": "publishEngineModeCommand",
+      "args": {
+        "engine_mode": "manual",
+        "engine_rpm": 1800
+      },
+      "topic": "gw/v1/command/sailing_state",
+      "payload": "{\"engine_mode\":\"manual\",\"engine_rpm\":1800,\"ts\":1797277687092}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277687092
+      }
+    },
+    {
+      "tool": "sailing_state_set",
+      "dart": "publishEngineModeCommand(auto)",
+      "args": {
+        "engine_mode": "auto"
+      },
+      "topic": "gw/v1/command/sailing_state",
+      "payload": "{\"engine_mode\":\"auto\",\"ts\":1797277687174}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277687174
+      }
+    },
+    {
+      "tool": "motion_exposure_override",
+      "dart": "publishOverride",
+      "args": {
+        "payload": {
+          "mode": "stated",
+          "label": "rough"
+        }
+      },
+      "topic": "gw/v1/command/motion_exposure_override",
+      "payload": "{\"mode\":\"stated\",\"label\":\"rough\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "instrument_forget",
+      "dart": "publishInstrumentForget",
+      "args": {
+        "class": "wind"
+      },
+      "topic": "gw/v1/command/instrument_forget",
+      "payload": "{\"class\":\"wind\",\"ts\":1797277687340}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "ts": 1797277687340
+      }
+    },
+    {
+      "tool": "crew_add",
+      "dart": "publishAdd",
+      "args": {
+        "member": {
+          "id": "c1",
+          "name": "Ana",
+          "role": "captain",
+          "bracelet_mac": "AA:BB:CC:DD:EE:01",
+          "cabin": "Fwd \"V\" \\ é\u0001",
+          "watch_participation": "primary",
+          "watch_modifier_h": 1.0,
+          "presleep_hours": 7.5,
+          "account_id": "acc-1"
+        }
+      },
+      "topic": "gw/v1/crew/add",
+      "payload": "{\"member\":{\"id\":\"c1\",\"name\":\"Ana\",\"role\":\"captain\",\"bracelet_mac\":\"AA:BB:CC:DD:EE:01\",\"cabin\":\"Fwd \\\"V\\\" \\\\ é\u0001\",\"watch_participation\":\"primary\",\"watch_modifier_h\":1.0,\"presleep_hours\":7.5,\"account_id\":\"acc-1\"}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "crew_add",
+      "dart": "publishAdd(resetPhone)",
+      "args": {
+        "member": {
+          "id": "c2",
+          "name": "Bo",
+          "role": "crew",
+          "watch_participation": "primary",
+          "watch_modifier_h": 0.0,
+          "presleep_hours": 8.0
+        },
+        "reset_phone": true
+      },
+      "topic": "gw/v1/crew/add",
+      "payload": "{\"member\":{\"id\":\"c2\",\"name\":\"Bo\",\"role\":\"crew\",\"watch_participation\":\"primary\",\"watch_modifier_h\":0.0,\"presleep_hours\":8.0,\"crew_pub\":\"\"}}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "crew_remove",
+      "dart": "publishRemove",
+      "args": {
+        "id": "c1"
+      },
+      "topic": "gw/v1/crew/remove",
+      "payload": "{\"id\":\"c1\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "crew_merge",
+      "dart": "publishCrewMerge",
+      "args": {
+        "guest_id": "g1",
+        "target_id": "c1"
+      },
+      "topic": "gw/v1/crew/merge",
+      "payload": "{\"guest_id\":\"g1\",\"target_id\":\"c1\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "watch_schedule_set",
+      "dart": "publishWatchSchedule",
+      "args": {
+        "schedule": {
+          "mode": "rolling",
+          "blocks": [
+            {
+              "crew_id": "c1",
+              "start": 1765700000000,
+              "end": 1765714400000,
+              "type": "primary"
+            }
+          ],
+          "hours": 4.5
+        }
+      },
+      "topic": "gw/v1/crew/watch_schedule",
+      "payload": "{\"mode\":\"rolling\",\"blocks\":[{\"crew_id\":\"c1\",\"start\":1765700000000,\"end\":1765714400000,\"type\":\"primary\"}],\"hours\":4.5}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {}
+    },
+    {
+      "tool": "watch_double_set",
+      "dart": "publishWatchDouble",
+      "args": {
+        "overlay": {
+          "crew_id": "c2",
+          "until": 1765714400000
+        }
+      },
+      "topic": "gw/v1/crew/watch_double",
+      "payload": "{\"crew_id\":\"c2\",\"until\":1765714400000}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {}
+    },
+    {
+      "tool": "watch_double_set",
+      "dart": "publishWatchDouble(revoke)",
+      "args": {
+        "overlay": null
+      },
+      "topic": "gw/v1/crew/watch_double",
+      "payload": "{}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {}
+    },
+    {
+      "tool": "crew_photo_set",
+      "dart": "publishPhoto",
+      "args": {
+        "crew_id": "c1",
+        "thumb": "AAAA"
+      },
+      "topic": "gw/v1/crew/c1/photo",
+      "payload": "{\"thumb\":\"AAAA\",\"ts\":1797277692006}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {
+        "ts": 1797277692006
+      }
+    },
+    {
+      "tool": "crew_acknowledge",
+      "dart": "publishAcknowledge",
+      "args": {
+        "crew_id": "c1"
+      },
+      "topic": "gw/v1/crew/c1/acknowledge",
+      "payload": "{\"crew_id\":\"c1\",\"timestamp\":1797277692089}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {
+        "timestamp": 1797277692089
+      }
+    },
+    {
+      "tool": "crew_presence_set",
+      "dart": "publishPresence",
+      "args": {
+        "user_uuid": "u1",
+        "name": "Ana Maria",
+        "email": "ana@example.org",
+        "photo_url": "https://x/p.jpg"
+      },
+      "topic": "gw/v1/crew/presence/u1",
+      "payload": "{\"user_uuid\":\"u1\",\"name\":\"Ana\",\"email\":\"ana@example.org\",\"photo_url\":\"https://x/p.jpg\",\"connected_at\":1797277692172}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {
+        "connected_at": 1797277692172
+      }
+    },
+    {
+      "tool": "crew_presence_set",
+      "dart": "publishPresence(min)",
+      "args": {
+        "user_uuid": "u2",
+        "name": "Bo"
+      },
+      "topic": "gw/v1/crew/presence/u2",
+      "payload": "{\"user_uuid\":\"u2\",\"name\":\"Bo\",\"connected_at\":1797277692255}",
+      "qos": 1,
+      "retain": true,
+      "volatile": {
+        "connected_at": 1797277692255
+      }
+    },
+    {
+      "tool": "pulse_proposal_answer",
+      "dart": "confirmPulseProposal",
+      "args": {
+        "crew_id": "c1",
+        "mac": "AA:BB:CC:DD:EE:01",
+        "answer": "confirm"
+      },
+      "topic": "gw/v1/crew/c1/pulse_proposal/confirm",
+      "payload": "{\"v\":1,\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "pulse_proposal_answer",
+      "dart": "declinePulseProposal",
+      "args": {
+        "crew_id": "c1",
+        "mac": "AA:BB:CC:DD:EE:01",
+        "answer": "decline"
+      },
+      "topic": "gw/v1/crew/c1/pulse_proposal/decline",
+      "payload": "{\"v\":1,\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "ota_command",
+      "dart": "triggerOtaInstall",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "action": "install",
+        "url": "https://update.galvanicworks.com/galvanicvoice/beta.raucb"
+      },
+      "topic": "galvanicvoice/GW-GV-2622-0002/ota/command",
+      "payload": "{\"action\":\"install\",\"url\":\"https://update.galvanicworks.com/galvanicvoice/beta.raucb\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "ota_command",
+      "dart": "triggerOtaInstall(no url)",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "action": "install"
+      },
+      "topic": "galvanicvoice/GW-GV-2622-0002/ota/command",
+      "payload": "{\"action\":\"install\"}",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "ota_command",
+      "dart": "requestOtaStatus",
+      "args": {
+        "voice": "GW-GV-2622-0002",
+        "action": "status"
+      },
+      "topic": "galvanicvoice/GW-GV-2622-0002/ota/command",
+      "payload": "{\"action\":\"status\"}",
+      "qos": 0,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "sim_zone_set",
+      "dart": "setZoneOverride",
+      "args": {
+        "zone": "MED"
+      },
+      "topic": "galvanicvoice/sim/zone/set",
+      "payload": "MED",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "sim_daylight_set",
+      "dart": "setDaylightOverride",
+      "args": {
+        "daylight": true
+      },
+      "topic": "galvanicvoice/sim/daylight/set",
+      "payload": "true",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    },
+    {
+      "tool": "sim_daylight_set",
+      "dart": "setDaylightOverride(auto)",
+      "args": {
+        "daylight": null
+      },
+      "topic": "galvanicvoice/sim/daylight/set",
+      "payload": "AUTO",
+      "qos": 1,
+      "retain": false,
+      "volatile": {}
+    }
+  ],
+  "rest": [
+    {
+      "tool": "rest_phone_zone",
+      "dart": "postPhoneZone",
+      "args": {
+        "zone": "Europe/Madrid",
+        "utc_offset_min": 60
+      },
+      "method": "POST",
+      "path": "/api/v1/time/phone_zone",
+      "query": null,
+      "body": "{\"zone\":\"Europe/Madrid\",\"utc_offset_min\":60}"
+    },
+    {
+      "tool": "maintenance_item_create",
+      "dart": "createMaintenanceItem",
+      "args": {
+        "body": {
+          "name": "Impeller",
+          "anchor": "rolling",
+          "priority": 2,
+          "interval_h": 500.5,
+          "interval_days": 365
+        }
+      },
+      "method": "POST",
+      "path": "/api/v1/maintenance/items",
+      "query": null,
+      "body": "{\"name\":\"Impeller\",\"anchor\":\"rolling\",\"priority\":2,\"interval_h\":500.5,\"interval_days\":365}"
+    },
+    {
+      "tool": "maintenance_item_update",
+      "dart": "updateMaintenanceItem",
+      "args": {
+        "id": 7,
+        "body": {
+          "priority": 1
+        }
+      },
+      "method": "PUT",
+      "path": "/api/v1/maintenance/items/7",
+      "query": null,
+      "body": "{\"priority\":1}"
+    },
+    {
+      "tool": "maintenance_item_delete",
+      "dart": "deleteMaintenanceItem",
+      "args": {
+        "id": 7
+      },
+      "method": "DELETE",
+      "path": "/api/v1/maintenance/items/7",
+      "query": null,
+      "body": "{}"
+    },
+    {
+      "tool": "maintenance_event_create",
+      "dart": "createMaintenanceEvent",
+      "args": {
+        "body": {
+          "event_uid": "e-1",
+          "item_id": 7,
+          "kind": "done",
+          "engine_hours": 1234.5
+        }
+      },
+      "method": "POST",
+      "path": "/api/v1/maintenance/events",
+      "query": null,
+      "body": "{\"event_uid\":\"e-1\",\"item_id\":7,\"kind\":\"done\",\"engine_hours\":1234.5}"
+    },
+    {
+      "tool": "maintenance_event_update",
+      "dart": "updateMaintenanceEvent",
+      "args": {
+        "event_uid": "e-1",
+        "body": {
+          "note": "redo"
+        }
+      },
+      "method": "PUT",
+      "path": "/api/v1/maintenance/events/e-1",
+      "query": null,
+      "body": "{\"note\":\"redo\"}"
+    },
+    {
+      "tool": "maintenance_event_delete",
+      "dart": "deleteMaintenanceEvent",
+      "args": {
+        "event_uid": "e-1"
+      },
+      "method": "DELETE",
+      "path": "/api/v1/maintenance/events/e-1",
+      "query": null,
+      "body": "{}"
+    },
+    {
+      "tool": "log_note_create",
+      "dart": "postLogNote",
+      "args": {
+        "author_name": "Ana",
+        "author_id": "u1",
+        "time": 1765700000000,
+        "message": "Reefed \"early\"",
+        "lat": 43,
+        "lon": 7.25,
+        "parent_type": "trip",
+        "parent_session_id": 12
+      },
+      "method": "POST",
+      "path": "/api/v1/log-notes",
+      "query": null,
+      "body": "{\"author_name\":\"Ana\",\"author_id\":\"u1\",\"time\":1765700000000,\"message\":\"Reefed \\\"early\\\"\",\"lat\":43.0,\"lon\":7.25,\"parent_type\":\"trip\",\"parent_session_id\":12}"
+    },
+    {
+      "tool": "log_note_create",
+      "dart": "postLogNote(no position)",
+      "args": {
+        "author_name": "Bo",
+        "author_id": "u2",
+        "time": 1765700000001,
+        "message": "At anchor",
+        "parent_type": "anchor",
+        "parent_session_id": 3
+      },
+      "method": "POST",
+      "path": "/api/v1/log-notes",
+      "query": null,
+      "body": "{\"author_name\":\"Bo\",\"author_id\":\"u2\",\"time\":1765700000001,\"message\":\"At anchor\",\"parent_type\":\"anchor\",\"parent_session_id\":3}"
+    },
+    {
+      "tool": "log_note_update",
+      "dart": "editLogNote",
+      "args": {
+        "id": 5,
+        "message": "fixed"
+      },
+      "method": "PUT",
+      "path": "/api/v1/log-notes/5",
+      "query": null,
+      "body": "{\"message\":\"fixed\"}"
+    },
+    {
+      "tool": "log_note_delete",
+      "dart": "deleteLogNote",
+      "args": {
+        "id": 5
+      },
+      "method": "DELETE",
+      "path": "/api/v1/log-notes/5",
+      "query": null,
+      "body": null
+    },
+    {
+      "tool": "anchor_session_fuel_set",
+      "dart": "putSessionFuel",
+      "args": {
+        "session_id": 9,
+        "tank_litres": {
+          "1": 40,
+          "2": 12.5
+        },
+        "engine_hours": 1500
+      },
+      "method": "PUT",
+      "path": "/api/v1/anchor-sessions/9/fuel",
+      "query": null,
+      "body": "{\"fuel_tank_1_l\":40.0,\"fuel_tank_2_l\":12.5,\"engine_hours\":1500.0}"
+    },
+    {
+      "tool": "anchor_session_fuel_set",
+      "dart": "putSessionFuel(empty)",
+      "args": {
+        "session_id": 9
+      },
+      "method": "PUT",
+      "path": "/api/v1/anchor-sessions/9/fuel",
+      "query": null,
+      "body": "{}"
+    }
+  ],
+  "dart_json": [
+    {
+      "kind": "double",
+      "input": "0.00000000000000000e+0",
+      "json": "0.0"
+    },
+    {
+      "kind": "double",
+      "input": "-0.00000000000000000e+0",
+      "json": "-0.0"
+    },
+    {
+      "kind": "double",
+      "input": "1.00000000000000000e+0",
+      "json": "1.0"
+    },
+    {
+      "kind": "double",
+      "input": "3.00000000000000000e+1",
+      "json": "30.0"
+    },
+    {
+      "kind": "double",
+      "input": "-2.00000000000000000e+0",
+      "json": "-2.0"
+    },
+    {
+      "kind": "double",
+      "input": "1.00000000000000006e-1",
+      "json": "0.1"
+    },
+    {
+      "kind": "double",
+      "input": "1.50000000000000000e+0",
+      "json": "1.5"
+    },
+    {
+      "kind": "double",
+      "input": "4.37000000000000028e+1",
+      "json": "43.7"
+    },
+    {
+      "kind": "double",
+      "input": "-5.00000000000000000e-1",
+      "json": "-0.5"
+    },
+    {
+      "kind": "double",
+      "input": "1.23456789125000000e+8",
+      "json": "123456789.125"
+    },
+    {
+      "kind": "double",
+      "input": "1.00000000000000000e+20",
+      "json": "100000000000000000000.0"
+    },
+    {
+      "kind": "double",
+      "input": "1.00000000000000000e+21",
+      "json": "1e+21"
+    },
+    {
+      "kind": "double",
+      "input": "1.50000000000000000e+21",
+      "json": "1.5e+21"
+    },
+    {
+      "kind": "double",
+      "input": "-1.00000000000000000e+21",
+      "json": "-1e+21"
+    },
+    {
+      "kind": "double",
+      "input": "9.99999999999999955e-7",
+      "json": "0.000001"
+    },
+    {
+      "kind": "double",
+      "input": "9.99999999999999955e-8",
+      "json": "1e-7"
+    },
+    {
+      "kind": "double",
+      "input": "1.49999999999999993e-7",
+      "json": "1.5e-7"
+    },
+    {
+      "kind": "double",
+      "input": "1.23000000000000008e-4",
+      "json": "0.000123"
+    },
+    {
+      "kind": "double",
+      "input": "2.50000000000000016e-10",
+      "json": "2.5e-10"
+    },
+    {
+      "kind": "double",
+      "input": "1.79769313486231571e+308",
+      "json": "1.7976931348623157e+308"
+    },
+    {
+      "kind": "double",
+      "input": "4.94065645841246544e-324",
+      "json": "5e-324"
+    },
+    {
+      "kind": "double",
+      "input": "9.00719925474099200e+15",
+      "json": "9007199254740992.0"
+    },
+    {
+      "kind": "string",
+      "input": [],
+      "json": "\"\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        112,
+        108,
+        97,
+        105,
+        110
+      ],
+      "json": "\"plain\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        113,
+        117,
+        111,
+        116,
+        101,
+        32,
+        34,
+        32,
+        105,
+        110
+      ],
+      "json": "\"quote \\\" in\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        98,
+        97,
+        99,
+        107,
+        32,
+        92,
+        32,
+        115,
+        108,
+        97,
+        115,
+        104
+      ],
+      "json": "\"back \\\\ slash\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        115,
+        108,
+        97,
+        115,
+        104,
+        32,
+        47,
+        32,
+        107,
+        101,
+        112,
+        116
+      ],
+      "json": "\"slash / kept\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        233,
+        32,
+        224,
+        32,
+        252
+      ],
+      "json": "\"é à ü\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        55357,
+        56832,
+        32,
+        110,
+        111,
+        110,
+        45,
+        66,
+        77,
+        80
+      ],
+      "json": "\"😀 non-BMP\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        8232,
+        8233
+      ],
+      "json": "\"  \""
+    },
+    {
+      "kind": "string",
+      "input": [
+        0,
+        1,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        31
+      ],
+      "json": "\"\\u0000\\u0001\\u0007\\b\\t\\n\\u000b\\f\\r\\u000e\\u001f\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        127
+      ],
+      "json": "\"\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        116,
+        97,
+        98,
+        9,
+        104,
+        101,
+        114,
+        101
+      ],
+      "json": "\"tab\\there\""
+    },
+    {
+      "kind": "string",
+      "input": [
+        109,
+        105,
+        120,
+        101,
+        100,
+        32,
+        34,
+        92,
+        47,
+        10,
+        34
+      ],
+      "json": "\"mixed \\\"\\\\/\\n\\\"\""
+    }
+  ]
+}

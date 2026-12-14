@@ -2,7 +2,8 @@
 // as amended after DESIGN). One per process.
 //
 //   signedOut  no account, or Firebase refused the stored refresh token
-//   signedIn   an account; reads go through the relay transport
+//   signedIn   an account; reads go on board through the local listeners
+//              when the master is found there (WP-C4), else through the relay
 //   withdrawn  the owner removed this connector's key (kid_removed): every
 //              read answers key_withdrawn with no network request, until
 //              the user signs in again (sign-in first signs out)
@@ -27,7 +28,9 @@ import { callableReason, CallableError } from '../cloud/callable.js';
 import {
   type BoatEntry,
   type CloudOptions,
+  getBoatRecord,
   issueGwJwt,
+  issueNodeLocalCertificate,
   listMyPersonKeys,
   listUserBoats,
   type MyPersonKey,
@@ -36,8 +39,14 @@ import {
 } from '../cloud/functions.js';
 import { isUuidForm } from '../signing/encoding.js';
 import { PersonKeyStore } from '../signing/key_store.js';
+import type { PersonKey } from '../signing/person_key.js';
 import { KeyRegistrar } from '../signing/registrar.js';
-import { RelayTransport } from '../transport/relay.js';
+import { HeldRecord } from '../signing/record.js';
+import { TransportChooser } from '../transport/choose.js';
+import { type DiscoverResult, discover } from '../transport/discover.js';
+import { LocalTransport } from '../transport/local.js';
+import { type ReadOk, type RelayFailure, RelayTransport, type RestGet, type SessionIo } from '../transport/relay.js';
+import { confirmLocalCert, loadLocalCert, type StoredLocalCert } from './local_cert.js';
 import { FirebaseRefusal, refreshIdToken } from './firebase.js';
 import {
   accountFileOfStem,
@@ -93,6 +102,16 @@ export interface SessionDeps {
   openBrowser?: (url: string) => void;
   osName?: string;
   mayRegisterKey?: (r: KeyRegistrationRecord) => KeyRegistrationVerdict;
+  /** WP-C4: the mDNS discovery (tests); default src/transport/discover.ts on the real network. */
+  discover?: (boat: string, signal: AbortSignal) => Promise<DiscoverResult>;
+  /** WP-C4: the Voices' trust anchors (tests); default gw_ca.ts. */
+  localCa?: string[];
+  /** WP-C4: the local ports (tests); default 8447 and 8887. */
+  localPorts?: { rest: number; mqtt: number };
+  /** WP-C4: the local connect wait (tests); default LOCAL_CONNECT_WAIT_MS. */
+  localConnectWaitMs?: number;
+  /** W3 C5: the node reply wait (tests); default WRITE_ACK_WAIT_MS. */
+  writeAckWaitMs?: number;
 }
 
 /** gv_sign_in's answer; a key refusal with words for the user (owner_needs_app_key) carries reason and message. */
@@ -106,6 +125,8 @@ export class Session {
   readonly log: (l: string) => void;
   readonly deps: SessionDeps;
   readonly transport: RelayTransport;
+  readonly local: LocalTransport;
+  readonly chooser: TransportChooser;
 
   state: SessionState = 'signedOut';
   lastReason: string | null = null;
@@ -136,6 +157,16 @@ export class Session {
   /** D14: a line repeated while the cloud does not complete is logged once; recovery is logged. */
   #logged = new Set<string>();
   #failing = false;
+  /** WP-C4: the local certificate was confirmed once for this load (renewal at every online start). */
+  #localCertDone = false;
+  /** WP-C4: the refused leaf sets re-requested in this load (once each). */
+  #reRequested = new Set<string>();
+  /** WP-C4 fix: the boats whose certificate refusal already re-requested, for the life of the process (never cleared). */
+  readonly #reRequestedBoats = new Set<string>();
+  /** WP-C4: the last local-certificate refusal word, for gv_status. */
+  localCertReason: string | null = null;
+  /** WP-C4: the Boat Record per boat for the local pin, read once per load (again after an identity refusal). */
+  #records = new Map<string, HeldRecord | null>();
 
   constructor(o: { dir: string; runtime: RuntimeConfig; log: (l: string) => void; deps?: SessionDeps }) {
     this.dir = o.dir;
@@ -149,6 +180,28 @@ export class Session {
       now: () => this.#nowMs(),
       cacheMaxTopics: o.runtime.cacheMaxTopics,
       onUnauthorized: () => this.dropGwJwt(),
+    });
+    this.local = new LocalTransport({
+      relay: this.transport,
+      log: o.log,
+      ...(this.deps.localCa ? { ca: this.deps.localCa } : {}),
+      ...(this.deps.localPorts ? { ports: this.deps.localPorts } : {}),
+      ...(this.deps.localConnectWaitMs ? { connectWaitMs: this.deps.localConnectWaitMs } : {}),
+    });
+    this.chooser = new TransportChooser({
+      local: this.local,
+      relay: this.transport,
+      view: {
+        isMember: (boat) => this.isMember(boat),
+        localCert: () => this.localCert(),
+        certRefused: (boat, fp) => this.#certRefused(boat, fp),
+        boatCn: (boat, serial, f) => this.#boatCn(boat, serial, f),
+        gwJwt: () => this.gwJwt(),
+        discover: (boat, signal) =>
+          (this.deps.discover ?? ((b: string, sg: AbortSignal) => discover(b, { signal: sg, log: (l) => this.#logFirst(l) })))(boat, signal),
+        now: () => this.#nowMs(),
+        log: (l) => this.log(l),
+      },
     });
   }
 
@@ -193,6 +246,11 @@ export class Session {
     if (this.#resumed !== null) await this.#resumed;
   }
 
+  /** One line, once per process (the "not set" lines of the tools). */
+  logOnce(l: string): void {
+    this.#logFirst(l);
+  }
+
   #logFirst(l: string): void {
     if (this.#logged.has(l)) return;
     this.#logged.add(l);
@@ -208,6 +266,11 @@ export class Session {
 
   #reset(): void {
     this.transport.clearAll();
+    this.chooser.clear();
+    this.#records.clear();
+    this.#localCertDone = false;
+    this.#reRequested.clear();
+    this.localCertReason = null;
     this.#closeHandles();
     this.#stem = null;
     this.#uid = null;
@@ -298,6 +361,7 @@ export class Session {
         this.#online = true;
       }
       if (!this.#keyDone) await this.#confirmKey();
+      if (this.#keyDone && !this.#localCertDone) await this.#confirmLocalCert();
       if (this.#keyDone && this.#failing) {
         this.#failing = false;
         this.#logged.clear();
@@ -323,6 +387,7 @@ export class Session {
     this.state = 'withdrawn';
     this.lastReason = 'key_withdrawn';
     this.transport.clearAll();
+    this.chooser.clear();
     this.#keyDone = true;
   }
 
@@ -371,6 +436,108 @@ export class Session {
       this.#failing = true;
     }
     else if (this.lastReason !== null && this.state === 'signedIn') this.lastReason = null;
+  }
+
+  /**
+   * Doc 0132 §4.1.2 step 6 (WP-C4): the local certificate, once per load,
+   * for a registered key. A refusal never fails the session or a read (the
+   * relay serves it); kid_removed withdraws, as the registrar's does.
+   */
+  async #confirmLocalCert(): Promise<void> {
+    if (this.state !== 'signedIn' || this.#session === null || !this.key.registered || this.key.kid === null) return;
+    this.#localCertDone = true;
+    await this.#issueLocalCert(this.key.kid);
+  }
+
+  async #issueLocalCert(kid: string): Promise<void> {
+    if (this.#session === null) return;
+    try {
+      const r = await confirmLocalCert(this.#session, kid, this.#reRequested, async (d) =>
+        issueNodeLocalCertificate(this.#cloud(), await this.idToken(), d),
+      );
+      if (r.ok) {
+        this.localCertReason = null;
+        return;
+      }
+      this.localCertReason = r.reason;
+      this.#logFirst(`local certificate: refused (${r.reason})`);
+    } catch (e) {
+      const reason = e instanceof CallableError ? callableReason(e) : e instanceof FirebaseRefusal ? e.reason : 'network';
+      this.localCertReason = reason;
+      if (reason === 'kid_removed' && this.#uid !== null) {
+        await this.#store().markWithdrawn(kid);
+        this.log("local certificate: this connector's key was withdrawn by the owner (kid_removed); no read, no write");
+        this.#setWithdrawn();
+        return;
+      }
+      this.#logFirst(`local certificate: not issued (${reason}); reads go through the relay`);
+    }
+  }
+
+  /** The stored local certificate (key and leaves together), or null. */
+  async localCert(): Promise<StoredLocalCert | null> {
+    if (this.#session === null) return null;
+    return (await loadLocalCert(this.#session)).cert;
+  }
+
+  /** A Voice refused every leaf of the stored set: noted, and re-requested once for that set. */
+  async #certRefused(boat: string, fp: string): Promise<void> {
+    if (this.#session === null || this.key.kid === null) return;
+    await this.#session.set({ node_refused_set: fp });
+    // At most one re-request per boat in this process: a new set the Voice refuses again asks no more.
+    if (this.#reRequestedBoats.has(boat)) return;
+    this.#reRequestedBoats.add(boat);
+    if (!this.#reRequested.has(fp)) await this.#issueLocalCert(this.key.kid);
+  }
+
+  /** gv_status's local_certificate: presence, leaf count and validity, the last refusal; no PEM, no key. */
+  async localCertificateView(): Promise<{ present: boolean; leaves: number; not_after: number[]; reason: string | null }> {
+    const c = await this.localCert();
+    return {
+      present: c !== null && c.leaves.length > 0,
+      leaves: c?.leaves.length ?? 0,
+      not_after: c?.leaves.map((l) => l.not_after) ?? [],
+      reason: this.localCertReason,
+    };
+  }
+
+  /** Any boat of listUserBoats, whatever the role. */
+  isMember(boat: string): boolean {
+    return this.boats.some((b) => b.boat_uuid === boat);
+  }
+
+  async #boatCn(boat: string, serial: string, o: { fresh: boolean }): Promise<{ cn: string | null; reason: string }> {
+    if (o.fresh || !this.#records.has(boat)) {
+      try {
+        this.#records.set(boat, HeldRecord.parse(await this.boatRecord(boat)));
+      } catch {
+        this.#records.set(boat, null);
+      }
+    }
+    const rec = this.#records.get(boat) ?? null;
+    if (rec === null) return { cn: null, reason: 'no_record' };
+    const cn = rec.cnOf(serial);
+    return cn === null ? { cn: null, reason: 'master_not_in_record' } : { cn, reason: 'local' };
+  }
+
+  /**
+   * A boat read (WP-C4): the session gate and the selected boat (no GwJwt),
+   * then the chooser; the GwJwt is fetched only for the relay.
+   */
+  async readBoat<T>(o: {
+    filters: readonly string[];
+    signal: AbortSignal;
+    rest?: (get: RestGet, masterId: string) => Promise<T>;
+    session?: (io: SessionIo) => Promise<T>;
+  }): Promise<ReadOk<T> | RelayFailure | { ok: false; kind: 'gate'; reason: string }> {
+    const g = await this.gateSession();
+    if (!g.ok) return { ok: false, kind: 'gate', reason: g.reason };
+    if (this.#selected === null) return { ok: false, kind: 'gate', reason: 'no_boat_selected' };
+    try {
+      return await this.chooser.read(this.#selected, o);
+    } catch (e) {
+      return { ok: false, kind: 'gate', reason: this.#failure(e).reason };
+    }
   }
 
   /** The Firebase ID token, refreshed TOKEN_LEAD_S before expiry. */
@@ -465,6 +632,7 @@ export class Session {
       this.#selected = still ?? only;
       await this.#session.set({ selected_boat: this.#selected });
       await this.#confirmKey();
+      if (this.#keyDone) await this.#confirmLocalCert();
     } catch (e) {
       const reason = e instanceof FirebaseRefusal ? e.reason : e instanceof CallableError ? callableReason(e) : 'network';
       this.lastReason = reason;
@@ -498,6 +666,7 @@ export class Session {
     await this.#session.set({ selected_boat: uuid });
     this.#selected = uuid;
     this.transport.clearRefusal(uuid);
+    this.chooser.drop(uuid);
     try {
       await this.gwJwt({ fresh: true });
     } catch (e) {
@@ -545,6 +714,28 @@ export class Session {
     } catch (e) {
       return this.#failure(e);
     }
+  }
+
+  /**
+   * The command tools' signer key (WP-C6): this account's person key, its
+   * store and its registration flag; no key → {reason: 'no_key'}.
+   */
+  async writer(): Promise<{ key: PersonKey; store: PersonKeyStore; registered: boolean } | { reason: string }> {
+    if (this.#uid === null || this.#slots === null) return { reason: 'not_signed_in' };
+    const store = this.#store();
+    const key = await store.existingKey(this.#uid);
+    if (key === null) return { reason: 'no_key' };
+    return { key, store, registered: await store.isRegistered(key.kid) };
+  }
+
+  /** The selected boat's Boat Record text (getBoatRecord), null when none is issued. Throws as the callable does. */
+  async boatRecord(boat: string): Promise<string | null> {
+    return getBoatRecord(this.#cloud(), await this.idToken(), boat);
+  }
+
+  /** This account's role on boat as listUserBoats gave it, or null. */
+  roleOf(boat: string): string | null {
+    return this.boats.find((b) => b.boat_uuid === boat)?.role ?? null;
   }
 
   close(): void {

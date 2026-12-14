@@ -1,6 +1,8 @@
 // The callables the connector uses (W2 design §1.7). createUserRecord is not
 // called (design D4: K1 admits only accounts that already have a row, and
-// issueGwJwt returns the user_uuid). The local certificate is C4's.
+// issueGwJwt returns the user_uuid). getBoatRecord is the command tools'
+// (WP-C6): the held record of the selected boat, read once per write call.
+// issueNodeLocalCertificate is the local certificate's (WP-C4).
 //
 // Author: Piero Zucchelli
 
@@ -119,4 +121,48 @@ export function removeCall(c: CloudOptions, idToken: () => Promise<string>): Rem
   return async (kid) => {
     await callCallable('removePersonKey', { kid }, { ...c, idToken: await idToken() });
   };
+}
+
+/**
+ * galvanic functions/src/records/index.ts getBoatRecord{boat_uuid}: the boat's
+ * latest record as its exact text, or null when none is issued or the value is
+ * not base64url of UTF-8 (the app's recordOfB64url, gw_api_client.dart:111-118).
+ * A caller that is not an active member gets permission-denied (CallableError).
+ */
+export async function getBoatRecord(c: CloudOptions, idToken: string, boatUuid: string): Promise<string | null> {
+  const r = await callCallable('getBoatRecord', { boat_uuid: boatUuid }, { ...c, idToken });
+  const b = r['record_b64url'];
+  if (typeof b !== 'string' || b.length === 0 || !/^[A-Za-z0-9_-]*={0,2}$/.test(b)) return null;
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(b, 'base64url'));
+  } catch {
+    return null;
+  }
+}
+
+/** One leaf of issueNodeLocalCertificate (galvanic functions/src/node/localCa.ts IssuedLeaf). */
+export interface NodeLeaf {
+  certificate_pem: string;
+  chain_pem: string;
+  /** notAfter in epoch seconds; 253402300799 = no expiry. */
+  not_after: number;
+}
+
+function nodeLeaf(v: unknown): NodeLeaf {
+  const o = (v ?? {}) as Record<string, unknown>;
+  if (typeof o['certificate_pem'] !== 'string' || typeof o['chain_pem'] !== 'string' || typeof o['not_after'] !== 'number') {
+    throw new CallableError('INTERNAL', 200, null, null, 'issueNodeLocalCertificate: malformed leaf');
+  }
+  return { certificate_pem: o['certificate_pem'], chain_pem: o['chain_pem'], not_after: o['not_after'] };
+}
+
+/**
+ * Doc 0132 §4.2.2 K2 issueNodeLocalCertificate{csr_pem, kid}: one leaf per
+ * configured Node Local CA, the first and then `others` (localCa.ts:31-33,
+ * :122-123), in that order.
+ */
+export async function issueNodeLocalCertificate(c: CloudOptions, idToken: string, d: { csr_pem: string; kid: string }): Promise<NodeLeaf[]> {
+  const r = await callCallable('issueNodeLocalCertificate', { csr_pem: d.csr_pem, kid: d.kid }, { ...c, idToken });
+  const others = Array.isArray(r['others']) ? (r['others'] as unknown[]) : [];
+  return [nodeLeaf(r), ...others.map(nodeLeaf)];
 }

@@ -1,5 +1,6 @@
-// Doc 0132 §6.2 read tools ashore, through the relay (W2 design §1.13, as
-// amended: each call opens the relay session, reads and closes it).
+// Doc 0132 §6.2 read tools: on board through the master's local listeners
+// when it is found there, ashore through the relay (WP-C4, the chooser);
+// each call opens its session, reads and closes it (W2 design §1.13).
 //
 // MQTT tools return the values received in this call: the retained values
 // the broker sends at the subscription, and anything published before the
@@ -62,10 +63,8 @@ async function read<T>(
   rest: Rest<T> | undefined,
   shape: (values: unknown[], rest: T | undefined) => CallToolResult,
 ): Promise<CallToolResult> {
-  const g = await session.gate();
-  if (!g.ok) return failure({ reason: g.reason });
-  const r = await session.transport.read(g.boat, g.jwt, { filters, signal, ...(rest ? { rest } : {}) });
-  if (!r.ok) return relayFailure(r);
+  const r = await session.readBoat({ filters, signal, ...(rest ? { rest } : {}) });
+  if (!r.ok) return r.kind === 'gate' ? failure({ reason: r.reason }) : relayFailure(r);
   const values = filters.length === 0 ? [] : r.cache.values(filters, maxAgeS, (session.deps.now ?? Date.now)());
   return shape(values, r.rest);
 }

@@ -17,6 +17,8 @@ export interface RelayRequest {
   headers: http.IncomingHttpHeaders;
   /** The header names in the order and case received. */
   rawNames: string[];
+  /** The request body bytes (WP-C6, additive). */
+  body: Buffer;
 }
 
 export type RelayReply = { status: number; body: string; headers?: Record<string, string> } | 'accept';
@@ -59,10 +61,10 @@ export class FakeRelay {
     await new Promise<void>((r) => this.#server.close(() => r()));
   }
 
-  #record(req: http.IncomingMessage): RelayRequest {
+  #record(req: http.IncomingMessage, body: Buffer = Buffer.alloc(0)): RelayRequest {
     const rawNames: string[] = [];
     for (let i = 0; i < req.rawHeaders.length; i += 2) rawNames.push(req.rawHeaders[i] ?? '');
-    const r = { method: req.method ?? '', path: req.url ?? '', headers: req.headers, rawNames };
+    const r = { method: req.method ?? '', path: req.url ?? '', headers: req.headers, rawNames, body };
     this.requests.push(r);
     return r;
   }
@@ -95,7 +97,13 @@ export class FakeRelay {
   }
 
   #rest(req: http.IncomingMessage, res: http.ServerResponse): void {
-    const r = this.#record(req);
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => chunks.push(c));
+    req.on('end', () => this.#answer(req, res, Buffer.concat(chunks)));
+  }
+
+  #answer(req: http.IncomingMessage, res: http.ServerResponse, body: Buffer): void {
+    const r = this.#record(req, body);
     const p = (req.url ?? '').split('?')[0] ?? '';
     const decided = this.decide?.(req.headers.authorization, r);
     const reply = decided && decided !== 'accept' ? decided : (this.deviceReplies.get(p) ?? this.deviceDefault);

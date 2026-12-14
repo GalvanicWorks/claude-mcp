@@ -41,7 +41,7 @@ test('SE1 sign-in end to end: pointer, session rows, issueGwJwt, listUserBoats, 
     assert.equal(rows.user_uuid, h.cloud.userUuid);
     assert.equal(rows.selected_boat, BOAT);
     assert.ok(rows.gwjwt !== undefined && rows.gwjwt_expires_at !== undefined);
-    assert.deepEqual(h.cloud.callableNames(), ['nodeSignInExchange', 'issueGwJwt', 'listUserBoats', 'listMyPersonKeys', 'registerPersonKey']);
+    assert.deepEqual(h.cloud.callableNames(), ['nodeSignInExchange', 'issueGwJwt', 'listUserBoats', 'listMyPersonKeys', 'registerPersonKey', 'issueNodeLocalCertificate']);
     const reg = dataOf(h.cloud.calls('registerPersonKey')[0]!) as { label: string };
     assert.equal(reg.label, `${KEY_APP_NAME} Linux`);
     assert.equal(KEY_APP_NAME, 'MCP connector');

@@ -15,6 +15,14 @@
 //   endpoints            an object whose string members replace the
 //                        production hosts member by member (src/endpoints.ts);
 //                        each replaced member is logged once.
+//   say_now_expiry_ms    W3 C5: the expiry say_now gives its Define (now +
+//                        this), and so the longest it waits for every
+//                        addressed Voice to hold the clip (Doc 0132 §6.3).
+//                        At most 2^31 - 1 (a Node timer's largest delay).
+//   audio_max_bytes      W3 C5: the largest clip message_define and say_now
+//                        send. Absent: not checked, one line logged.
+// Both are set by the Doc 0132 §7.5 / §7.2 measurement (M2); no default.
+// say_now refuses (say_now_not_configured) until both are set.
 //
 // Author: Piero Zucchelli
 
@@ -59,10 +67,23 @@ export interface RuntimeConfig {
   signinPollSeconds: number;
   cacheMaxTopics: number | null;
   endpoints: Endpoints;
+  /** say_now_expiry_ms; null when absent. */
+  sayNowExpiryMs: number | null;
+  /** audio_max_bytes; null when absent. */
+  audioMaxBytes: number | null;
 }
 
 function positiveInt(v: unknown): number | null {
   return typeof v === 'number' && Number.isSafeInteger(v) && v > 0 ? v : null;
+}
+
+/** The largest delay a Node timer takes (setTimeout: a larger one is set to 1 ms). */
+export const TIMER_MAX_MS = 2 ** 31 - 1;
+
+/** A positive integer a timer can wait; a larger one is refused (null). */
+function timerMs(v: unknown): number | null {
+  const n = positiveInt(v);
+  return n !== null && n <= TIMER_MAX_MS ? n : null;
 }
 
 export function readRuntimeConfig(dir: string, log: (line: string) => void): RuntimeConfig {
@@ -82,5 +103,7 @@ export function readRuntimeConfig(dir: string, log: (line: string) => void): Run
     signinPollSeconds: positiveInt(raw?.['signin_poll_seconds']) ?? DEFAULT_SIGNIN_POLL_SECONDS,
     cacheMaxTopics: positiveInt(raw?.['cache_max_topics']),
     endpoints,
+    sayNowExpiryMs: timerMs(raw?.['say_now_expiry_ms']),
+    audioMaxBytes: positiveInt(raw?.['audio_max_bytes']),
   };
 }

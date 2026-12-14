@@ -1,6 +1,10 @@
 // Doc 3321 Q3, Q8: the door table. Which writes are signed and which are
-// U-doors. Port of galvanic/packages/gw_signed_write/lib/src/doors.dart, line
-// for line. It mirrors the firmware's classifier (galvanicvoice-firmware
+// U-doors. Port of galvanic/packages/gw_signed_write/lib/src/doors.dart, with
+// the rows the firmware classifier decides differently (W3 C5, firmware
+// 5088de177 lib/authz/shadow.cpp): cmd set_emergency_volume_ceiling
+// (:71-72), cmd rejoin (kOwner :74-81), cmd release_claim (not listed, so
+// cmd:unlisted :84-85), param/set by its keys (:92-104), and the three node
+// doors (:219-224). The "signed" column of all of them is doors.dart's. It mirrors the firmware's classifier (galvanicvoice-firmware
 // lib/authz/shadow.cpp `classify_mqtt`, `classify_rest`) and is checked row by
 // row against the referee's classification vectors
 // (test/fixtures/signed_write_vectors.json).
@@ -130,9 +134,10 @@ const CREW_VERBS = new Set([
   'check_update', 'publish_status', 'publish_topology', 'reconnect_mqtt',
   'wifi_scan', 'wifi_list_saved', 'test_alert', 'identify',
 ]);
+// shadow.cpp kOwner (:74-81); release_claim is not in it (cmd:unlisted, owner).
 const OWNER_VERBS = new Set([
-  'set_boat', 'update_boat', 'release_claim', 'leave_boat', 'reboot', 'wifi_change',
-  'wifi_switch', 'wifi_forget', 'wifi_forget_ssid', 'wifi_ap_mode', 'set_channel',
+  'set_boat', 'update_boat', 'leave_boat', 'reboot', 'wifi_change',
+  'wifi_switch', 'wifi_forget', 'rejoin', 'wifi_forget_ssid', 'wifi_ap_mode', 'set_channel',
   'wifi_change_boat', 'wifi_seal_boat_network', 'wifi_ap_password_key', 'wifi_ap_password_change',
 ]);
 
@@ -146,9 +151,39 @@ function cmd(payload: string | null | undefined): DoorClass {
   if (verb === 'install_update') return new DoorClass({ door: 'cmd:install_update', need: 'anyone' });
   // R4: owner or captain.
   if (verb === 'set_volume') return new DoorClass({ door: 'cmd:set_volume', need: 'ownerOrCaptain' });
+  // #1512: the test rig's volatile emergency-volume ceiling, the set_volume class (shadow.cpp:71-72).
+  if (verb === 'set_emergency_volume_ceiling') {
+    return new DoorClass({ door: 'cmd:set_emergency_volume_ceiling', need: 'ownerOrCaptain' });
+  }
   if (verb === 'set_channel') return new DoorClass({ door: 'cmd:set_channel', need: 'owner', udoor: 'setChannel' });
   if (OWNER_VERBS.has(verb)) return new DoorClass({ door: `cmd:${verb}`, need: 'owner' });
   return new DoorClass({ door: 'cmd:unlisted', need: 'owner' });
+}
+
+/**
+ * The rights rows that are the owner's alone (firmware 5088de177
+ * lib/authz/rights.cpp kRights, Who::kOwner): update.install :34,
+ * vessel.profile :51, voice.mount_location :52, nmea.forget_instrument :54,
+ * led.single_idle :58, wifi.scan :59, updater.manage :74, captain.delegate :78,
+ * boat.owners :81, captain.hand :85, captain.revoke :86, captain.grant :89.
+ */
+export const OWNER_ONLY_RIGHTS: ReadonlySet<string> = new Set([
+  'update.install', 'vessel.profile', 'voice.mount_location', 'nmea.forget_instrument',
+  'led.single_idle', 'wifi.scan', 'updater.manage', 'captain.delegate', 'boat.owners',
+  'captain.hand', 'captain.revoke', 'captain.grant',
+]);
+
+// shadow.cpp `param_set_door` (:92-104): the owner's door when the "set"
+// object names an owner-only right (exact match, rights.cpp find_right);
+// otherwise, and for an unparseable payload, owner or captain.
+function paramSetDoor(payload: string | null | undefined): DoorClass {
+  const set = own(object(payload), 'set');
+  if (set !== null && typeof set === 'object' && !Array.isArray(set)) {
+    for (const k of Object.keys(set)) {
+      if (OWNER_ONLY_RIGHTS.has(k)) return new DoorClass({ door: 'param/set', need: 'owner' });
+    }
+  }
+  return new DoorClass({ door: 'param/set', need: 'ownerOrCaptain' });
 }
 
 /** The door of an MQTT write of payload on topic. */
@@ -174,9 +209,7 @@ export function classifyMqtt(topic: string, payload: string | null | undefined):
       // Doc 2814a §3.2: the Voice-messages switches, owner or captain.
       return new DoorClass({ door: 'voice_messages/set', need: 'ownerOrCaptain' });
     }
-    if (p.length === 6 && p[4] === 'param' && p[5] === 'set') {
-      return new DoorClass({ door: 'param/set', need: 'ownerOrCaptain' });
-    }
+    if (p.length === 6 && p[4] === 'param' && p[5] === 'set') return paramSetDoor(payload);
     if (p.length === 7 && p[4] === 'settings' && p[5] === 'captain' && p[6] === 'set') {
       return topString(object(payload), 'op') === 'take'
         ? // Step 5b R1: take is the taker's own (subject captain_uid).
@@ -191,6 +224,11 @@ export function classifyMqtt(topic: string, payload: string | null | undefined):
     }
     if (p.length === 6 && p[4] === 'voice' && (p[5] === 'register' || p[5] === 'unregister')) {
       return new DoorClass({ door: `voice/${p[5]}`, need: 'owner' });
+    }
+    // Doc 0132 §4.4.1 (K10): the node library's three signed writes, the
+    // owner's; node/audio/<sha>, node/resp and node/held are no door (shadow.cpp:219-224).
+    if (p.length === 6 && p[4] === 'node' && (p[5] === 'define' || p[5] === 'speak' || p[5] === 'delete')) {
+      return new DoorClass({ door: `node/${p[5]}`, need: 'owner' });
     }
     return DoorClass.none;
   }

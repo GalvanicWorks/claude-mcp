@@ -41,6 +41,8 @@ export async function harness(o: { poll?: number; cacheMaxTopics?: number | null
     signinPollSeconds: o.poll ?? 5,
     cacheMaxTopics: o.cacheMaxTopics ?? null,
     endpoints: cloud.endpoints({ relayBase: relay.base, relayWsBase: relay.wsBase }),
+    sayNowExpiryMs: null,
+    audioMaxBytes: null,
   };
   const sessions: Session[] = [];
   const newSession = (deps: SessionDeps = {}): Session => {
@@ -55,6 +57,8 @@ export async function harness(o: { poll?: number; cacheMaxTopics?: number | null
         },
         openBrowser: (u) => browser.push(u),
         osName: 'Linux',
+        // WP-C4: no test opens UDP 5353 unless it asks to; reads go to the relay.
+        discover: async () => ({ ok: false, reason: 'no_master_on_network' }),
         ...o.deps,
         ...deps,
       },

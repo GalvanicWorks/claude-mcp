@@ -22,6 +22,8 @@ export class HeldRecord {
   readonly ownerKids: ReadonlySet<string>;
   /** The record issuer's kid (design B1). */
   readonly issuerKid: string;
+  /** Doc 0132 WP-C4: each listed Voice's server-certificate CN (records/serialise.ts devices[].cn), lowercase, by canonical serial. */
+  readonly deviceCns: ReadonlyMap<string, string>;
 
   constructor(o: {
     boatUuid: string;
@@ -30,6 +32,7 @@ export class HeldRecord {
     enforcement?: string;
     ownerKids?: ReadonlySet<string>;
     issuerKid?: string;
+    deviceCns?: ReadonlyMap<string, string>;
   }) {
     this.boatUuid = o.boatUuid;
     this.devices = o.devices;
@@ -37,6 +40,7 @@ export class HeldRecord {
     this.enforcement = o.enforcement ?? 'off';
     this.ownerKids = o.ownerKids ?? new Set();
     this.issuerKid = o.issuerKid ?? '';
+    this.deviceCns = o.deviceCns ?? new Map();
   }
 
   /** The boat refuses unsigned owner, captain and self doors (design A1, C1). */
@@ -66,10 +70,12 @@ export class HeldRecord {
       }
     }
     const devices = new Set<string>();
+    const deviceCns = new Map<string, string>();
     if (Array.isArray(j['devices'])) {
       for (const d of j['devices'] as unknown[]) {
         const s = isMap(d) && typeof d['serial'] === 'string' ? canonicalSerial(d['serial']) : '';
         if (s.length > 0) devices.add(s);
+        if (s.length > 0 && isMap(d) && typeof d['cn'] === 'string' && d['cn'].length > 0) deviceCns.set(s, d['cn'].toLowerCase());
       }
     }
     const boat = j['boat_uuid'];
@@ -82,7 +88,13 @@ export class HeldRecord {
       enforcement: typeof enforcement === 'string' ? enforcement : 'off',
       ownerKids,
       issuerKid: typeof issuer === 'string' ? issuer : '',
+      deviceCns,
     });
+  }
+
+  /** The CN of serial's server certificate as the record lists it, or null. */
+  cnOf(serial: string): string | null {
+    return this.deviceCns.get(canonicalSerial(serial)) ?? null;
   }
 
   listsDevice(serial: string): boolean {

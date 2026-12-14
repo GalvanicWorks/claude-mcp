@@ -74,7 +74,7 @@ test('C4 readRuntimeConfig: absent → poll 5, no cap, production endpoints, no 
   try {
     const lines: string[] = [];
     const r = readRuntimeConfig(dir, (l) => lines.push(l));
-    assert.deepEqual(r, { signinPollSeconds: 5, cacheMaxTopics: null, endpoints: { ...PRODUCTION_ENDPOINTS } });
+    assert.deepEqual(r, { signinPollSeconds: 5, cacheMaxTopics: null, endpoints: { ...PRODUCTION_ENDPOINTS }, sayNowExpiryMs: null, audioMaxBytes: null });
     assert.deepEqual(lines, []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -87,16 +87,23 @@ test('C5 readRuntimeConfig: bad values ignored; good values used; each endpoint 
   const dir = mkdtempSync(path.join(tmpdir(), 'gw-mcp-'));
   try {
     for (const bad of [0, -1, 1.5, '7', null]) {
-      writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ signin_poll_seconds: bad, cache_max_topics: bad }));
+      writeFileSync(
+        path.join(dir, 'config.json'),
+        JSON.stringify({ signin_poll_seconds: bad, cache_max_topics: bad, say_now_expiry_ms: bad, audio_max_bytes: bad }),
+      );
       const r = readRuntimeConfig(dir, () => undefined);
       assert.equal(r.signinPollSeconds, 5, String(bad));
       assert.equal(r.cacheMaxTopics, null, String(bad));
+      assert.equal(r.sayNowExpiryMs, null, String(bad));
+      assert.equal(r.audioMaxBytes, null, String(bad));
     }
     writeFileSync(
       path.join(dir, 'config.json'),
       JSON.stringify({
         signin_poll_seconds: 7,
         cache_max_topics: 100,
+        say_now_expiry_ms: 60000,
+        audio_max_bytes: 200000,
         endpoints: { functionsBase: 'http://127.0.0.1:5001/p/europe-west1/', relayBase: 'http://r', nope: 'x', weatherBase: 3 },
       }),
     );
@@ -104,10 +111,25 @@ test('C5 readRuntimeConfig: bad values ignored; good values used; each endpoint 
     const r = readRuntimeConfig(dir, (l) => lines.push(l));
     assert.equal(r.signinPollSeconds, 7);
     assert.equal(r.cacheMaxTopics, 100);
+    assert.equal(r.sayNowExpiryMs, 60000);
+    assert.equal(r.audioMaxBytes, 200000);
     assert.equal(r.endpoints.functionsBase, 'http://127.0.0.1:5001/p/europe-west1/');
     assert.equal(r.endpoints.relayBase, 'http://r');
     assert.equal(r.endpoints.weatherBase, PRODUCTION_ENDPOINTS.weatherBase);
     assert.deepEqual(lines.sort(), ['endpoints.functionsBase overridden by config.json', 'endpoints.relayBase overridden by config.json']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('C5-6 say_now_expiry_ms above the largest timer delay (2^31 - 1 ms, Node setTimeout) is refused', async () => {
+  const { readRuntimeConfig } = await import('../src/config.js');
+  const dir = mkdtempSync(path.join(tmpdir(), 'gw-mcp-'));
+  try {
+    writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ say_now_expiry_ms: 2 ** 31 }));
+    assert.equal(readRuntimeConfig(dir, () => undefined).sayNowExpiryMs, null);
+    writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ say_now_expiry_ms: 2 ** 31 - 1 }));
+    assert.equal(readRuntimeConfig(dir, () => undefined).sayNowExpiryMs, 2 ** 31 - 1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

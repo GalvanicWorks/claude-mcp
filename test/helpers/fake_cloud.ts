@@ -33,6 +33,8 @@ export class FakeCloud {
   /** Per callable name: answers in order, the last repeats. */
   readonly answers = new Map<string, Answer[]>();
   readonly counts = new Map<string, number>();
+  /** WP-C4: a callable answered from its data (e.g. K2 signing the CSR's key); before answers. */
+  readonly handlers = new Map<string, (data: unknown) => Answer>();
   webConfig: { status: number; body: unknown } = { status: 200, body: { apiKey: 'test-api-key', projectId: 'p' } };
   uid = 'uid-1';
   userUuid = '11111111-2222-3333-4444-555555555555';
@@ -123,7 +125,8 @@ export class FakeCloud {
       const name = url.pathname.slice(4);
       const n = this.counts.get(name) ?? 0;
       this.counts.set(name, n + 1);
-      const list = this.answers.get(name) ?? this.#defaults(name);
+      const h = this.handlers.get(name);
+      const list = h !== undefined ? [h((JSON.parse(body || '{}') as { data?: unknown }).data)] : (this.answers.get(name) ?? this.#defaults(name));
       const a = list[Math.min(n, list.length - 1)];
       if (a === undefined) return json(404, { error: { status: 'NOT_FOUND', message: 'no script' } });
       if (a === 'hang') {
@@ -174,6 +177,11 @@ export class FakeCloud {
         return [{ result: { removed: true } }];
       case 'nodeSignInExchange':
         return [{ result: { custom_token: 'custom-token-1' } }];
+      // WP-C4: no Node Local CA yet (localCa.ts step 4), and no record issued.
+      case 'issueNodeLocalCertificate':
+        return [{ error: { status: 'FAILED_PRECONDITION', message: 'Node Local CA not available', details: { reason: 'not_configured' } } }];
+      case 'getBoatRecord':
+        return [{ result: { boat_uuid: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', record_b64url: null, counter: null, issuer_seq: null } }];
       default:
         return [];
     }

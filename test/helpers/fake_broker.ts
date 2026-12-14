@@ -3,6 +3,11 @@
 // messages, UNSUBSCRIBE→UNSUBACK, PINGREQ→PINGRESP. Records the client ids
 // and every subscription. Built on mqtt-packet.
 //
+// WP-C6 (additive): a client PUBLISH is recorded in published[] with its QoS
+// and retain, acknowledged (QoS 1 PUBACK; QoS 2 PUBREC, then PUBCOMP on the
+// PUBREL), delivered to every matching subscriber, kept when retained, and
+// handed to onPublish (a scripted Voice).
+//
 // Author: Piero Zucchelli
 
 import type { Duplex } from 'node:stream';
@@ -20,6 +25,12 @@ export class FakeBroker {
   /** A pause before each retained message after a SUBACK, keeping the stream's order (later packets wait behind it). */
   retainedDelayMs = 0;
   readonly #clients = new Set<{ stream: Duplex; filters: Set<string> }>();
+  /** Every client PUBLISH, in order. */
+  readonly published: { topic: string; payload: Buffer; qos: 0 | 1 | 2; retain: boolean }[] = [];
+  /** A scripted Voice: called after each client PUBLISH is recorded. */
+  onPublish: ((p: { topic: string; payload: Buffer; qos: 0 | 1 | 2; retain: boolean }) => void) | null = null;
+  /** Leave PUBACK / PUBREC unsent (a broker that never acknowledges). */
+  withholdAcks = false;
 
   retain(topic: string, payload: unknown): void {
     const b = typeof payload === 'string' ? Buffer.from(payload) : Buffer.isBuffer(payload) ? payload : Buffer.from(JSON.stringify(payload));
@@ -65,6 +76,22 @@ export class FakeBroker {
         case 'pingreq':
           send({ cmd: 'pingresp' });
           break;
+        case 'publish': {
+          const payload = Buffer.isBuffer(pk.payload) ? pk.payload : Buffer.from(pk.payload);
+          const rec = { topic: pk.topic, payload, qos: pk.qos, retain: pk.retain };
+          this.published.push(rec);
+          if (pk.retain) this.retain(pk.topic, payload);
+          if (!this.withholdAcks) {
+            if (pk.qos === 1) send({ cmd: 'puback', messageId: pk.messageId ?? 0 });
+            if (pk.qos === 2) send({ cmd: 'pubrec', messageId: pk.messageId ?? 0 });
+          }
+          this.publish(pk.topic, payload);
+          this.onPublish?.(rec);
+          break;
+        }
+        case 'pubrel':
+          send({ cmd: 'pubcomp', messageId: pk.messageId ?? 0 });
+          break;
         case 'disconnect':
           stream.end();
           break;
@@ -80,7 +107,7 @@ export class FakeBroker {
 
   /** A live (not retained) publish to every connected client whose filters match. */
   publish(topic: string, payload: unknown): void {
-    const b = typeof payload === 'string' ? Buffer.from(payload) : Buffer.from(JSON.stringify(payload));
+    const b = typeof payload === 'string' ? Buffer.from(payload) : Buffer.isBuffer(payload) ? payload : Buffer.from(JSON.stringify(payload));
     for (const c of this.#clients) {
       if ([...c.filters].some((f) => topicMatches(f, topic)) && !c.stream.destroyed) {
         c.stream.write(generate({ cmd: 'publish', topic, payload: b, qos: 0, retain: false, dup: false }));

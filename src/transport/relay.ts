@@ -17,9 +17,16 @@
 // Host, Connection and Authorization; the MQTT client id is 22 random
 // lowercase hex characters per dial (design D12).
 //
+// WP-C6 (additive, reads unchanged): read() may run a `session` after the
+// barrier, inside the same call: it publishes (QoS and retain as built; a
+// PUBACK proves delivery to the broker only), sends REST writes to a Voice's
+// /device/ path, and takes the live messages of the session's filters. The
+// session closes at the end of the call, as a read does.
+//
 // Author: Piero Zucchelli
 
 import { randomBytes } from 'node:crypto';
+import type { Duplex } from 'node:stream';
 import http from 'node:http';
 import https from 'node:https';
 
@@ -36,7 +43,7 @@ export const KEEPALIVE_S = 30;
 export const STATUS_FILTER = 'gw/v1/galvanicvoice/+/status';
 
 export type RelayFailure =
-  | { ok: false; kind: 'refused'; word: string; via: 'http403' | 'close1008' }
+  | { ok: false; kind: 'refused'; word: string; via: 'http403' | 'close1008' | 'local403' }
   | { ok: false; kind: 'http'; status: number; body: string; retryAfterS?: number }
   | { ok: false; kind: 'closed'; code: number; reason: string }
   | { ok: false; kind: 'network'; message: string }
@@ -50,16 +57,52 @@ export interface VoiceStatus {
   features: unknown;
   node_access: unknown;
   received_ms: number;
+  /** WP-C6: the RETAIN flag of the /status it came from. */
+  retained: boolean;
+  /** WP-C6: the parsed /status, for the signer's facts (gate.ts StatusObservation). */
+  status: Record<string, unknown>;
+}
+
+/** WP-C6: a message delivered on the session's filters. */
+export interface LiveMessage {
+  topic: string;
+  payload: Buffer;
+  retained: boolean;
+  received_ms: number;
+}
+
+/** WP-C6: what a write session may do, between the barrier and the end of the call. */
+export interface SessionIo {
+  masterId: string | null;
+  /** The dial this session is (a U-proof is tied to it). */
+  connectGeneration: number;
+  /** The /status of each Voice seen, updated by later /status messages. */
+  voices(): ReadonlyMap<string, VoiceStatus>;
+  /** The last message seen on topic in this session (retained or live), or null. */
+  last(topic: string): LiveMessage | null;
+  publish(topic: string, payload: Buffer, o: { qos: 0 | 1 | 2; retain: boolean }): Promise<{ ok: true } | RelayFailure>;
+  write(a: {
+    method: 'POST' | 'PUT' | 'DELETE';
+    voiceId: string;
+    path: string;
+    query: string | null;
+    body: Buffer | null;
+    auth: string | null;
+  }): Promise<WriteAnswer>;
+  /** The first message after the barrier that matches, waiting up to waitMs; it is taken out of the queue. */
+  next(match: (m: LiveMessage) => boolean, waitMs: number): Promise<LiveMessage | null>;
 }
 
 export interface BoatState {
-  refusal: { word: string; via: 'http403' | 'close1008' } | null;
+  refusal: { word: string; via: 'http403' | 'close1008' | 'local403' } | null;
   lastAnswer: RelayFailure | { ok: true } | null;
   retryAfterUntilMs: number;
   voices: Map<string, VoiceStatus>;
 }
 
 export type RestAnswer = { ok: true; status: 200; body: unknown } | RelayFailure;
+/** WP-C6: a write's answer: any 2xx is the Voice's acceptance (telemetry_api.dart writes take 200 and 201). */
+export type WriteAnswer = { ok: true; status: number; body: unknown } | RelayFailure;
 export type RestGet = (path: string, query?: Record<string, string>) => Promise<RestAnswer>;
 
 export interface ReadOk<T> {
@@ -68,6 +111,40 @@ export interface ReadOk<T> {
   masterId: string | null;
   rest: T | undefined;
 }
+
+/**
+ * WP-C4: how one read reaches the boat. The relay link dials the boat's
+ * relay session (WebSocket) and sends REST to /device/<id>/...; the local
+ * link (src/transport/local.ts) dials the master's :8887 over TLS and sends
+ * REST to its :8447. Everything after the stream is open (CONNECT, the
+ * subscriptions, the barrier, the REST and write steps, the close) is one
+ * sequence for both.
+ */
+export interface Link {
+  /** Opens the MQTT byte stream; null after calling fail. */
+  open(fail: (f: RelayFailure) => void): Promise<Duplex | null>;
+  /** Ends the stream (called once per read, in finally, and on clearAll). */
+  close(): void;
+  request(
+    method: string,
+    voiceId: string,
+    path: string,
+    query: string | null,
+    body: Buffer | null,
+    auth: string | null,
+    signal: AbortSignal,
+  ): Promise<WriteAnswer>;
+  /** The master of the read when the link knows it (the local target). */
+  masterId?: string;
+}
+
+type ReadOptions<T> = {
+  filters: readonly string[];
+  signal: AbortSignal;
+  rest?: (get: RestGet, masterId: string) => Promise<T>;
+  /** WP-C6: run after the barrier; its value is the result's rest. */
+  session?: (io: SessionIo) => Promise<T>;
+};
 
 export function makeClientId(): string {
   return randomBytes(11).toString('hex');
@@ -82,6 +159,12 @@ function retryAfterS(h: string | string[] | undefined): number | undefined {
   const v = Array.isArray(h) ? h[0] : h;
   if (v === undefined || !/^[0-9]+$/.test(v.trim())) return undefined;
   return Number(v.trim());
+}
+
+/** The Voice's refusal body: a JSON object with a string reason (firmware shadow.h refusal_message). */
+function voiceRefusal(text: string): boolean {
+  const j = jsonOrText(text);
+  return typeof j === 'object' && j !== null && typeof (j as Record<string, unknown>)['reason'] === 'string';
 }
 
 function jsonOrText(s: string): unknown {
@@ -107,6 +190,8 @@ export class RelayTransport {
   readonly #boats = new Map<string, BoatState>();
   readonly #growth: GrowthLog = newGrowthLog();
   readonly #open = new Set<() => void>();
+  /** WP-C6: bumped at each dial (a U-proof is tied to one). */
+  #generation = 0;
 
   constructor(o: RelayOptions) {
     this.#o = o;
@@ -203,11 +288,7 @@ export class RelayTransport {
    * run rest (when given) against the master, close. A refusal or a 429
    * window answers without any network request.
    */
-  async read<T>(
-    uuid: string,
-    jwt: string,
-    o: { filters: readonly string[]; signal: AbortSignal; rest?: (get: RestGet, masterId: string) => Promise<T> },
-  ): Promise<ReadOk<T> | RelayFailure> {
+  async read<T>(uuid: string, jwt: string, o: ReadOptions<T>): Promise<ReadOk<T> | RelayFailure> {
     const s = this.state(uuid);
     const gated = this.#gate(s);
     if (gated !== null) return gated;
@@ -216,15 +297,67 @@ export class RelayTransport {
     return r;
   }
 
-  async #read<T>(
-    uuid: string,
-    s: BoatState,
-    jwt: string,
-    o: { filters: readonly string[]; signal: AbortSignal; rest?: (get: RestGet, masterId: string) => Promise<T> },
-  ): Promise<ReadOk<T> | RelayFailure> {
+  async #read<T>(uuid: string, s: BoatState, jwt: string, o: ReadOptions<T>): Promise<ReadOk<T> | RelayFailure> {
+    return this.run(uuid, o, this.#relayLink(s, uuid, jwt));
+  }
+
+  #relayLink(s: BoatState, uuid: string, jwt: string): Link {
+    let ws: WebSocket | null = null;
+    return {
+      open: (fail) => {
+        const url = `${this.#o.relayWsBase}/boat/${encodeURIComponent(uuid)}/mqtt`;
+        const w = new WebSocket(url, ['mqtt'], { headers: { Authorization: `Bearer ${jwt}` }, handshakeTimeout: HEADER_WAIT_MS });
+        ws = w;
+        return new Promise<Duplex | null>((resolve) => {
+          w.on('unexpected-response', (req, res) => {
+            const chunks: Buffer[] = [];
+            res.on('data', (c: Buffer) => chunks.push(c));
+            res.on('end', () => {
+              // The answer is recorded before the request is destroyed, so no later event can replace it.
+              void this.#httpFailure(s, res.statusCode ?? 0, Buffer.concat(chunks).toString('utf8'), res.headers).then((f) => {
+                fail(f);
+                req.destroy();
+                resolve(null);
+              });
+            });
+            res.on('error', (e) => {
+              fail({ ok: false, kind: 'network', message: e.message });
+              resolve(null);
+            });
+          });
+          w.on('error', (e) => {
+            fail({ ok: false, kind: 'network', message: e.message });
+            resolve(null);
+          });
+          w.on('open', () => {
+            w.on('close', (code, reason) => {
+              const word = reason.toString('utf8');
+              if (code === 1008) {
+                s.refusal = { word, via: 'close1008' };
+                this.#o.log(`relay closed the session with 1008: ${word}`);
+                fail({ ok: false, kind: 'refused', word, via: 'close1008' });
+              } else {
+                fail({ ok: false, kind: 'closed', code, reason: word });
+              }
+            });
+            resolve(createWebSocketStream(w) as unknown as Duplex);
+          });
+        });
+      },
+      close: () => {
+        if (ws !== null && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) ws.terminate();
+      },
+      request: (method, voiceId, path, query, body, auth, signal) => this.#request(s, jwt, voiceId, method, path, query, body, auth, signal),
+    };
+  }
+
+  /**
+   * One read over link: the refusal and 429 gate, then the shared sequence.
+   * The local transport calls it with its link (WP-C4).
+   */
+  async run<T>(uuid: string, o: ReadOptions<T>, link: Link): Promise<ReadOk<T> | RelayFailure> {
+    const s = this.state(uuid);
     if (o.signal.aborted) return { ok: false, kind: 'cancelled' };
-    const url = `${this.#o.relayWsBase}/boat/${encodeURIComponent(uuid)}/mqtt`;
-    const ws = new WebSocket(url, ['mqtt'], { headers: { Authorization: `Bearer ${jwt}` }, handshakeTimeout: HEADER_WAIT_MS });
     let client: MqttClient | null = null;
     // The first failure ends the read; later events are ignored.
     let failed: RelayFailure | null = null;
@@ -235,7 +368,7 @@ export class RelayTransport {
     };
     const close = (): void => {
       client?.end(true);
-      if (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN) ws.terminate();
+      link.close();
     };
     this.#open.add(close);
     const onAbort = (): void => fail({ ok: false, kind: 'cancelled' });
@@ -250,40 +383,19 @@ export class RelayTransport {
         });
       });
     try {
-      const opened = await until(
-        new Promise<boolean>((resolve) => {
-          ws.on('unexpected-response', (req, res) => {
-            const chunks: Buffer[] = [];
-            res.on('data', (c: Buffer) => chunks.push(c));
-            res.on('end', () => {
-              // The answer is recorded before the request is destroyed, so no later event can replace it.
-              void this.#httpFailure(s, res.statusCode ?? 0, Buffer.concat(chunks).toString('utf8'), res.headers).then((f) => {
-                fail(f);
-                req.destroy();
-              });
-            });
-            res.on('error', (e) => fail({ ok: false, kind: 'network', message: e.message }));
-          });
-          ws.on('error', (e) => fail({ ok: false, kind: 'network', message: e.message }));
-          ws.on('open', () => resolve(true));
-        }),
-      );
-      if (opened === null) return failed ?? { ok: false, kind: 'network', message: 'not opened' };
-      ws.on('close', (code, reason) => {
-        const word = reason.toString('utf8');
-        if (code === 1008) {
-          s.refusal = { word, via: 'close1008' };
-          this.#o.log(`relay closed the session with 1008: ${word}`);
-          fail({ ok: false, kind: 'refused', word, via: 'close1008' });
-        } else {
-          fail({ ok: false, kind: 'closed', code, reason: word });
-        }
-      });
+      const stream = await until(link.open(fail));
+      if (stream === null) return failed ?? { ok: false, kind: 'network', message: 'not opened' };
 
       const clientId = makeClientId();
+      const generation = ++this.#generation;
       const cache = new TopicCache({ maxTopics: this.#o.cacheMaxTopics, log: this.#o.log, growth: this.#growth });
       const seen = new Map<string, VoiceStatus>();
-      const c = new MqttClient(() => createWebSocketStream(ws) as never, {
+      // WP-C6: the session's messages: the last per topic, and the FIFO after the barrier.
+      const lastOf = new Map<string, LiveMessage>();
+      const queue: LiveMessage[] = [];
+      let passed = false;
+      let arrived: (() => void) | null = null;
+      const c = new MqttClient(() => stream as never, {
         manualConnect: true,
         protocolVersion: 4,
         clientId,
@@ -297,7 +409,13 @@ export class RelayTransport {
       c.on('message', (topic, payload, packet) => {
         const now = this.#now();
         cache.put(topic, payload, packet.retain === true, now);
-        if (topic.startsWith('gw/v1/galvanicvoice/') && topic.endsWith('/status')) this.#status(seen, payload, now);
+        if (topic.startsWith('gw/v1/galvanicvoice/') && topic.endsWith('/status')) this.#status(seen, payload, now, packet.retain === true);
+        const m: LiveMessage = { topic, payload, retained: packet.retain === true, received_ms: now };
+        lastOf.set(topic, m);
+        if (passed) {
+          queue.push(m);
+          arrived?.();
+        }
       });
       const connected = await until(
         new Promise<boolean>((resolve) => {
@@ -321,16 +439,76 @@ export class RelayTransport {
         ),
       );
       if (barrier === null) return failed ?? { ok: false, kind: 'network', message: 'no UNSUBACK' };
+      passed = true;
       s.voices = seen;
-      const masterId = this.masterId(uuid);
+      const masterId = link.masterId ?? this.masterId(uuid);
       let rest: T | undefined;
+      if (o.session !== undefined) {
+        const io: SessionIo = {
+          masterId,
+          connectGeneration: generation,
+          voices: () => seen,
+          last: (topic) => lastOf.get(topic) ?? null,
+          publish: (topic, payload, po) =>
+            new Promise((resolve) => {
+              if (failed !== null) return resolve(failed);
+              c.publish(topic, payload, { qos: po.qos, retain: po.retain }, (e) =>
+                resolve(e ? (failed ?? { ok: false, kind: 'network', message: e.message }) : { ok: true }),
+              );
+            }),
+          write: async (w) => {
+            if (failed !== null) return failed;
+            const g = this.#gate(s);
+            if (g !== null) return g;
+            const a = await link.request(w.method, w.voiceId, w.path, w.query, w.body, w.auth, o.signal);
+            if (!a.ok && a.kind === 'refused') {
+              fail(a);
+              close();
+            }
+            return a;
+          },
+          next: (match, waitMs) =>
+            new Promise((resolve) => {
+              let timer: NodeJS.Timeout | null = null;
+              const look = (): boolean => {
+                const i = queue.findIndex(match);
+                if (i < 0) return false;
+                const [m] = queue.splice(i, 1);
+                if (timer !== null) clearTimeout(timer);
+                arrived = null;
+                resolve(m ?? null);
+                return true;
+              };
+              if (look()) return;
+              if (failed !== null) return resolve(null);
+              timer = setTimeout(() => {
+                arrived = null;
+                resolve(null);
+              }, waitMs);
+              arrived = () => {
+                look();
+              };
+              const prevWake = wake;
+              wake = () => {
+                if (timer !== null) clearTimeout(timer);
+                arrived = null;
+                resolve(null);
+                prevWake?.();
+              };
+            }),
+        };
+        const out = await until(o.session(io));
+        if (out === null) return failed ?? { ok: false, kind: 'network', message: 'session' };
+        rest = out;
+      }
       if (o.rest !== undefined) {
         if (masterId === null) return { ok: false, kind: 'no_master_status' };
         const get: RestGet = async (path, query) => {
           if (failed !== null) return failed;
           const g = this.#gate(s);
           if (g !== null) return g;
-          const a = await this.#get(s, jwt, masterId, path, query, o.signal);
+          const qs = query !== undefined && Object.keys(query).length > 0 ? new URLSearchParams(query).toString() : null;
+          const a = (await link.request('GET', masterId, path, qs, null, null, o.signal)) as RestAnswer;
           if (!a.ok && a.kind === 'refused') {
             fail(a);
             close();
@@ -350,7 +528,7 @@ export class RelayTransport {
     }
   }
 
-  #status(seen: Map<string, VoiceStatus>, payload: Buffer, now: number): void {
+  #status(seen: Map<string, VoiceStatus>, payload: Buffer, now: number, retained: boolean): void {
     let o: unknown;
     try {
       o = JSON.parse(payload.toString('utf8'));
@@ -367,40 +545,60 @@ export class RelayTransport {
       features: r['features'] ?? null,
       node_access: r['node_access'],
       received_ms: now,
+      retained,
+      status: r,
     });
   }
 
-  /** GET <relayBase>/device/<voiceId><path>?<query>; header only Authorization; no retry. */
-  #get(
+  /**
+   * <method> <relayBase>/device/<voiceId><path>?<query>; a GET carries only
+   * Authorization (the header set relay_transport.test.ts pins); headers Authorization,
+   * plus Content-Type: application/json with a body and X-GW-Auth when signed
+   * (the app's set, galvanic telemetry_api.dart:380-384); no retry.
+   */
+  #request(
     s: BoatState,
     jwt: string,
     voiceId: string,
+    method: string,
     path: string,
-    query: Record<string, string> | undefined,
+    query: string | null,
+    body: Buffer | null,
+    auth: string | null,
     signal: AbortSignal,
-  ): Promise<RestAnswer> {
-    const qs = query !== undefined && Object.keys(query).length > 0 ? `?${new URLSearchParams(query).toString()}` : '';
+  ): Promise<WriteAnswer> {
+    const qs = query !== null && query.length > 0 ? `?${query}` : '';
     const url = new URL(`${this.#o.relayBase}/device/${encodeURIComponent(voiceId)}${path}${qs}`);
     const mod = url.protocol === 'http:' ? http : https;
-    return new Promise<RestAnswer>((resolve) => {
+    const headers: Record<string, string> = { Authorization: `Bearer ${jwt}` };
+    if (body !== null) {
+      headers['Content-Type'] = 'application/json';
+      headers['Content-Length'] = String(body.length);
+    }
+    if (auth !== null) headers['X-GW-Auth'] = auth;
+    return new Promise<WriteAnswer>((resolve) => {
       let done = false;
-      const finish = (a: RestAnswer | Promise<RestAnswer>): void => {
+      const finish = (a: WriteAnswer | Promise<WriteAnswer>): void => {
         if (done) return;
         done = true;
         clearTimeout(timer);
         signal.removeEventListener('abort', onAbort);
         void Promise.resolve(a).then(resolve);
       };
-      const req = mod.request(url, { method: 'GET', headers: { Authorization: `Bearer ${jwt}` }, agent: false }, (res) => {
+      const req = mod.request(url, { method, headers, agent: false }, (res) => {
         clearTimeout(timer);
         const chunks: Buffer[] = [];
         res.on('data', (c: Buffer) => chunks.push(c));
         res.on('error', (e) => finish({ ok: false, kind: 'network', message: e.message }));
         res.on('end', () => {
-          const body = Buffer.concat(chunks).toString('utf8');
+          const text = Buffer.concat(chunks).toString('utf8');
           const status = res.statusCode ?? 0;
-          if (status === 200) finish({ ok: true, status: 200, body: jsonOrText(body) });
-          else finish(this.#httpFailure(s, status, body, res.headers));
+          const accepted = method === 'GET' ? status === 200 : status >= 200 && status < 300;
+          if (accepted) finish({ ok: true, status, body: jsonOrText(text) });
+          // A Voice's signed-write refusal (firmware https_server.cpp route_request:
+          // 403, the JSON refusal_message) is the Voice's answer, not a relay word.
+          else if (method !== 'GET' && status === 403 && voiceRefusal(text)) finish({ ok: false, kind: 'http', status, body: text });
+          else finish(this.#httpFailure(s, status, text, res.headers));
         });
       });
       const timer = setTimeout(() => {
@@ -413,7 +611,7 @@ export class RelayTransport {
       };
       signal.addEventListener('abort', onAbort, { once: true });
       req.on('error', (e) => finish({ ok: false, kind: 'network', message: e.message }));
-      req.end();
+      req.end(body ?? undefined);
     });
   }
 }
