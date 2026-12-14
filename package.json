@@ -6,12 +6,34 @@
   "license": "SEE LICENSE IN LICENSE",
   "author": "Galvanic Works S.L.",
   "type": "module",
-  "engines": { "node": ">=22.13" },
-  "files": ["dist", "LICENSE", "README.md", "PRIVACY.md"],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "claude-mcp": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "PRIVACY.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/**/*.test.js\""
   },
-  "dependencies": { "@noble/curves": "2.5.0" },
-  "devDependencies": { "typescript": "^5.7.0", "@types/node": "^22.0.0" }
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "@noble/curves": "2.5.0",
+    "mqtt": "5.17.0",
+    "ws": "8.23.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "^22.0.0",
+    "@types/ws": "8.18.2",
+    "mqtt-packet": "9.0.2",
+    "typescript": "^5.7.0"
+  }
 }

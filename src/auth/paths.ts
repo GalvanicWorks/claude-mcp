@@ -14,7 +14,7 @@
 // Author: Piero Zucchelli
 
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, statSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
@@ -48,4 +48,44 @@ export function accountKeyFile(dir: string, firebaseUid: string): string {
 export function ensurePrivateDir(dir: string): void {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   if (process.platform !== 'win32' && (statSync(dir).mode & 0o077) !== 0) chmodSync(dir, 0o700);
+}
+
+// The session pointer (W2 design D7): <configDir>/account holds one line, the
+// hex file stem of the signed-in account's key file (sha256 of the uid, not
+// the uid). Written 0600 through a temporary file and a rename.
+
+export const ACCOUNT_POINTER = 'account';
+
+const STEM = /^[0-9a-f]{64}$/;
+
+export function accountFileOfStem(dir: string, stem: string): string {
+  return path.join(dir, 'keys', `${stem}.sqlite`);
+}
+
+export function readAccountPointer(dir: string): string | null {
+  let s: string;
+  try {
+    s = readFileSync(path.join(dir, ACCOUNT_POINTER), 'utf8');
+  } catch {
+    return null;
+  }
+  const line = s.split('\n')[0] ?? '';
+  return STEM.test(line) ? line : null;
+}
+
+export function writeAccountPointer(dir: string, stem: string): void {
+  if (!STEM.test(stem)) throw new Error('account pointer: not a 64-hex stem');
+  ensurePrivateDir(dir);
+  const tmp = path.join(dir, `${ACCOUNT_POINTER}.tmp-${process.pid}`);
+  writeFileSync(tmp, `${stem}\n`, { mode: 0o600 });
+  if (process.platform !== 'win32') chmodSync(tmp, 0o600);
+  renameSync(tmp, path.join(dir, ACCOUNT_POINTER));
+}
+
+export function clearAccountPointer(dir: string): void {
+  try {
+    unlinkSync(path.join(dir, ACCOUNT_POINTER));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+  }
 }

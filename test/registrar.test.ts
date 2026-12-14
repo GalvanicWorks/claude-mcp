@@ -355,3 +355,19 @@ test("R14 two processes found the same exhausted counter: one rotation, the othe
   assert.equal(new Set(pubs).size, 1);
   assert.equal(await store.nextCounter(stored.kid), 2);
 });
+
+test('R-label: result.label is the full label when accepted, the app name alone after label_too_long, null on keptForRetry and withdrawn', async () => {
+  assert.equal((await confirm(reg(new Cloud([null])))).label, 'Galvanic Sailing SM-S948B');
+  slots.values.clear();
+  assert.equal((await confirm(reg(new Cloud(['label_too_long', null])))).label, 'Galvanic Sailing');
+  slots.values.clear();
+  const off = new Cloud([null]);
+  off.throws = true;
+  const kept = await confirm(reg(off));
+  assert.equal(kept.outcome, 'keptForRetry');
+  assert.equal(kept.label, null);
+  slots.values.clear();
+  const wd = await confirm(reg(new Cloud(['kid_removed'])));
+  assert.equal(wd.outcome, 'withdrawn');
+  assert.equal(wd.label, null);
+});

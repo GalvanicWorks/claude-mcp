@@ -72,6 +72,8 @@ export interface RegistrarResult {
   kid: string;
   /** The last refusal reason, null when outcome is a registration. */
   reason: string | null;
+  /** The label the cloud accepted in this pass (the full label, or the app name alone after a label refusal); null when none was accepted. */
+  label: string | null;
 }
 
 const WITHDRAWN_LINE = "this connector's key was withdrawn by the owner; no write is signed";
@@ -114,17 +116,19 @@ export class KeyRegistrar {
   }
 
   /** One registration of key: the full label, then the app name alone after a label refusal. */
-  async #attempt(key: PersonKey, userUuid: string): Promise<string | null> {
-    const r = await this.#call(key, keyLabel(this.appName, this.deviceModel, this.labelMaxBytes), userUuid);
-    if (r === null || refusalAction(r) !== 'labelFallback') return r;
+  async #attempt(key: PersonKey, userUuid: string): Promise<{ reason: string | null; label: string }> {
+    const full = keyLabel(this.appName, this.deviceModel, this.labelMaxBytes);
+    const r = await this.#call(key, full, userUuid);
+    if (r === null || refusalAction(r) !== 'labelFallback') return { reason: r, label: full };
     this.log?.(`registerPersonKey: label refused (${r}), retried with the app name alone`);
-    return this.#call(key, keyLabel(this.appName, '', this.labelMaxBytes), userUuid);
+    const alone = keyLabel(this.appName, '', this.labelMaxBytes);
+    return { reason: await this.#call(key, alone, userUuid), label: alone };
   }
 
   async #withdraw(kid: string): Promise<RegistrarResult> {
     await this.store.markWithdrawn(kid);
     this.log?.(WITHDRAWN_LINE);
-    return { outcome: 'withdrawn', kid, reason: REASON_KID_REMOVED };
+    return { outcome: 'withdrawn', kid, reason: REASON_KID_REMOVED, label: null };
   }
 
   /**
@@ -136,7 +140,7 @@ export class KeyRegistrar {
     const key = await this.store.keyFor(a.firebaseUid);
     if (await this.store.isWithdrawn(key.kid)) {
       this.log?.(WITHDRAWN_LINE);
-      return { outcome: 'withdrawn', kid: key.kid, reason: REASON_KID_REMOVED };
+      return { outcome: 'withdrawn', kid: key.kid, reason: REASON_KID_REMOVED, label: null };
     }
     if (await this.store.counterExhausted(key.kid)) {
       this.log?.('registerPersonKey: the counter of this key is exhausted, rotating');
@@ -144,14 +148,14 @@ export class KeyRegistrar {
       await this.#removeOld(key.kid);
       return rotated;
     }
-    const r = await this.#attempt(key, a.userUuid);
+    const { reason: r, label } = await this.#attempt(key, a.userUuid);
     if (r === null) {
       await this.store.markRegistered(key.kid);
-      return { outcome: 'registered', kid: key.kid, reason: null };
+      return { outcome: 'registered', kid: key.kid, reason: null, label };
     }
     const action = refusalAction(r);
     if (action === 'withdrawn') return this.#withdraw(key.kid);
-    if (action !== 'rotate') return { outcome: 'keptForRetry', kid: key.kid, reason: r };
+    if (action !== 'rotate') return { outcome: 'keptForRetry', kid: key.kid, reason: r, label: null };
     this.log?.(`registerPersonKey: key refused (${r}), rotating`);
     return this.#rotate(a.firebaseUid, a.userUuid, key.kid);
   }
@@ -175,11 +179,11 @@ export class KeyRegistrar {
    */
   async #rotate(firebaseUid: string, userUuid: string, refusedKid: string): Promise<RegistrarResult> {
     const fresh = await this.store.rotateFrom(firebaseUid, refusedKid);
-    if (await this.store.isRegistered(fresh.kid)) return { outcome: 'rotated', kid: fresh.kid, reason: null };
-    const r2 = await this.#attempt(fresh, userUuid);
+    if (await this.store.isRegistered(fresh.kid)) return { outcome: 'rotated', kid: fresh.kid, reason: null, label: null };
+    const { reason: r2, label } = await this.#attempt(fresh, userUuid);
     if (r2 === null) {
       await this.store.markRegistered(fresh.kid);
-      return { outcome: 'rotated', kid: fresh.kid, reason: null };
+      return { outcome: 'rotated', kid: fresh.kid, reason: null, label };
     }
     const action = refusalAction(r2);
     // Not reachable for a fresh kid (personKeys.ts:66-69 answers kid_removed
@@ -187,8 +191,8 @@ export class KeyRegistrar {
     if (action === 'withdrawn') return this.#withdraw(fresh.kid);
     if (action === 'rotate') {
       this.log?.(`registerPersonKey: the new key was refused too (${r2}); unsigned until the next trigger`);
-      return { outcome: 'rotatedKeyRefused', kid: fresh.kid, reason: r2 };
+      return { outcome: 'rotatedKeyRefused', kid: fresh.kid, reason: r2, label: null };
     }
-    return { outcome: 'keptForRetry', kid: fresh.kid, reason: r2 };
+    return { outcome: 'keptForRetry', kid: fresh.kid, reason: r2, label: null };
   }
 }

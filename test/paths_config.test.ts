@@ -66,3 +66,49 @@ test('C3 readConfig: absent file, absent key, 0, -1, 1.5, "64" give null with on
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('C4 readRuntimeConfig: absent → poll 5, no cap, production endpoints, no log line', async () => {
+  const { readRuntimeConfig } = await import('../src/config.js');
+  const { PRODUCTION_ENDPOINTS } = await import('../src/endpoints.js');
+  const dir = mkdtempSync(path.join(tmpdir(), 'gw-mcp-'));
+  try {
+    const lines: string[] = [];
+    const r = readRuntimeConfig(dir, (l) => lines.push(l));
+    assert.deepEqual(r, { signinPollSeconds: 5, cacheMaxTopics: null, endpoints: { ...PRODUCTION_ENDPOINTS } });
+    assert.deepEqual(lines, []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('C5 readRuntimeConfig: bad values ignored; good values used; each endpoint override logged by name', async () => {
+  const { readRuntimeConfig } = await import('../src/config.js');
+  const { PRODUCTION_ENDPOINTS } = await import('../src/endpoints.js');
+  const dir = mkdtempSync(path.join(tmpdir(), 'gw-mcp-'));
+  try {
+    for (const bad of [0, -1, 1.5, '7', null]) {
+      writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ signin_poll_seconds: bad, cache_max_topics: bad }));
+      const r = readRuntimeConfig(dir, () => undefined);
+      assert.equal(r.signinPollSeconds, 5, String(bad));
+      assert.equal(r.cacheMaxTopics, null, String(bad));
+    }
+    writeFileSync(
+      path.join(dir, 'config.json'),
+      JSON.stringify({
+        signin_poll_seconds: 7,
+        cache_max_topics: 100,
+        endpoints: { functionsBase: 'http://127.0.0.1:5001/p/europe-west1/', relayBase: 'http://r', nope: 'x', weatherBase: 3 },
+      }),
+    );
+    const lines: string[] = [];
+    const r = readRuntimeConfig(dir, (l) => lines.push(l));
+    assert.equal(r.signinPollSeconds, 7);
+    assert.equal(r.cacheMaxTopics, 100);
+    assert.equal(r.endpoints.functionsBase, 'http://127.0.0.1:5001/p/europe-west1/');
+    assert.equal(r.endpoints.relayBase, 'http://r');
+    assert.equal(r.endpoints.weatherBase, PRODUCTION_ENDPOINTS.weatherBase);
+    assert.deepEqual(lines.sort(), ['endpoints.functionsBase overridden by config.json', 'endpoints.relayBase overridden by config.json']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

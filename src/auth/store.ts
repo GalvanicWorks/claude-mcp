@@ -49,14 +49,7 @@ export class SqliteKeySlots implements KeySlots {
 
   /** Opens (creating when absent) the account file, private to this user. */
   static async open(file: string): Promise<SqliteKeySlots> {
-    ensurePrivateDir(path.dirname(file));
-    try {
-      closeSync(openSync(file, 'wx', 0o600));
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
-    }
-    if (process.platform !== 'win32' && (statSync(file).mode & 0o077) !== 0) chmodSync(file, 0o600);
-    const slots = new SqliteKeySlots(new DatabaseSync(file));
+    const slots = new SqliteKeySlots(openPrivateDb(file));
     await slots.atomically(() => {
       slots.#db.exec('CREATE TABLE IF NOT EXISTS slots(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
     });
@@ -94,42 +87,138 @@ export class SqliteKeySlots implements KeySlots {
     return s;
   }
 
-  async #transaction<T>(fn: () => T): Promise<T> {
-    for (;;) {
-      try {
-        this.#db.exec('BEGIN IMMEDIATE');
-        break;
-      } catch (e) {
-        if (!isBusy(e)) throw e;
-        await yieldOnce();
-      }
-    }
-    let result: T;
+  #transaction<T>(fn: () => T): Promise<T> {
+    return immediateTransaction(this.#db, fn);
+  }
+}
+
+/** Creates the account file 0600 when absent (directory 0700), tightens a broader mode, and opens it. */
+export function openPrivateDb(file: string): DatabaseSync {
+  ensurePrivateDir(path.dirname(file));
+  try {
+    closeSync(openSync(file, 'wx', 0o600));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+  }
+  if (process.platform !== 'win32' && (statSync(file).mode & 0o077) !== 0) chmodSync(file, 0o600);
+  return new DatabaseSync(file);
+}
+
+/** fn inside BEGIN IMMEDIATE ... COMMIT on db; SQLITE_BUSY yields and tries again. */
+export async function immediateTransaction<T>(db: DatabaseSync, fn: () => T): Promise<T> {
+  for (;;) {
     try {
-      result = fn();
+      db.exec('BEGIN IMMEDIATE');
+      break;
     } catch (e) {
-      this.#db.exec('ROLLBACK');
-      throw e;
+      if (!isBusy(e)) throw e;
+      await yieldOnce();
     }
-    // COMMIT can meet SQLITE_BUSY while another connection holds a SHARED
-    // lock; the transaction stays open and COMMIT is tried again.
-    for (;;) {
-      try {
-        this.#db.exec('COMMIT');
-        return result;
-      } catch (e) {
-        if (!isBusy(e)) {
-          // Not isTransaction: it exists only from Node 22.16 (engines >=22.13).
-          // A ROLLBACK with no transaction open throws, and is ignored.
-          try {
-            this.#db.exec('ROLLBACK');
-          } catch {
-            // SQLite already ended the transaction.
-          }
-          throw e;
+  }
+  let result: T;
+  try {
+    result = fn();
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  // COMMIT can meet SQLITE_BUSY while another connection holds a SHARED
+  // lock; the transaction stays open and COMMIT is tried again.
+  for (;;) {
+    try {
+      db.exec('COMMIT');
+      return result;
+    } catch (e) {
+      if (!isBusy(e)) {
+        // Not isTransaction: it exists only from Node 22.16 (engines >=22.13).
+        // A ROLLBACK with no transaction open throws, and is ignored.
+        try {
+          db.exec('ROLLBACK');
+        } catch {
+          // SQLite already ended the transaction.
         }
-        await yieldOnce();
+        throw e;
       }
+      await yieldOnce();
     }
+  }
+}
+
+// The session of the signed-in account (W2 design D7, §1.5): a key/value
+// table "session" in the same account file as the key slots. Keys are
+// append-only; a reader ignores keys it does not know. Opening an existing
+// C1 file adds the table and touches no row of "slots".
+
+export const SESSION_KEYS = [
+  'firebase_uid',
+  'refresh_token',
+  'api_key',
+  'gwjwt',
+  'gwjwt_expires_at',
+  'user_uuid',
+  'selected_boat',
+] as const;
+export type SessionKey = (typeof SESSION_KEYS)[number];
+
+export class SqliteSession {
+  readonly #db: DatabaseSync;
+  #tail: Promise<unknown> = Promise.resolve();
+
+  private constructor(db: DatabaseSync) {
+    this.#db = db;
+  }
+
+  static async open(file: string): Promise<SqliteSession> {
+    const s = new SqliteSession(openPrivateDb(file));
+    await s.#atomically(() => {
+      s.#db.exec('CREATE TABLE IF NOT EXISTS session(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+    });
+    return s;
+  }
+
+  /** Every row, read inside a transaction (another process may be writing). */
+  all(): Promise<Partial<Record<SessionKey, string>>> {
+    return this.#atomically(() => {
+      const out: Partial<Record<SessionKey, string>> = {};
+      for (const row of this.#db.prepare('SELECT k, v FROM session').all() as { k: unknown; v: unknown }[]) {
+        if (typeof row.k === 'string' && typeof row.v === 'string' && (SESSION_KEYS as readonly string[]).includes(row.k)) {
+          out[row.k as SessionKey] = row.v;
+        }
+      }
+      return out;
+    });
+  }
+
+  async get(k: SessionKey): Promise<string | null> {
+    return (await this.all())[k] ?? null;
+  }
+
+  /** Writes every entry in one transaction; a null value deletes the key. */
+  set(entries: Partial<Record<SessionKey, string | null>>): Promise<void> {
+    return this.#atomically(() => {
+      const up = this.#db.prepare('INSERT INTO session(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v');
+      const del = this.#db.prepare('DELETE FROM session WHERE k = ?');
+      for (const [k, v] of Object.entries(entries)) {
+        if (v === null || v === undefined) del.run(k);
+        else up.run(k, v);
+      }
+    });
+  }
+
+  /** Deletes every session row; the slots table is not touched. */
+  clear(): Promise<void> {
+    return this.#atomically(() => {
+      this.#db.exec('DELETE FROM session');
+    });
+  }
+
+  close(): void {
+    this.#db.close();
+  }
+
+  #atomically<T>(fn: () => T): Promise<T> {
+    const run = this.#tail.then(() => immediateTransaction(this.#db, fn));
+    this.#tail = run.catch(() => undefined);
+    return run;
   }
 }
