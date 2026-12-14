@@ -1,0 +1,3075 @@
+{
+ "schema": "gw-signed-write-vectors",
+ "version": 1,
+ "sources": {
+  "format": "Doc 3321 \u00a712a S2.6",
+  "firmware_parse": "lib/authz/shadow.cpp:288-331",
+  "firmware_check": "lib/authz/shadow.cpp:391-463",
+  "canonical_serial": "lib/authz/record.cpp:256-267; functions/src/records/canonical.ts:28-33",
+  "label_rule": "functions/src/records/canonical.ts:64-84",
+  "copy_shape": "include/galvanicvoice/network/set_channel_decision.h:344-384",
+  "updater": "galvanic_updater/lib/signed_write.dart:63-85, person_key.dart:80-85 at 1aadefae1",
+  "person_key_attestation": "functions/src/records/attest.ts attestationPrefix, signAttestation",
+  "captain_grant": "functions/src/records/attest.ts captainGrantJson; relay internal/captain/captain.go grantArgs"
+ },
+ "domain_hex": "47572d5349474e45442d57524954452d763100",
+ "pop_domain_hex": "47572d504552534f4e2d4b45592d763100",
+ "keys": [
+  {
+   "name": "owner",
+   "d_hex": "c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYP7UuiVanTHJYet0xjVtaMBJuJI7Yfps5mliLmDyn7Z5A_4QCLi8maQa6elWKLxk8vGyDC1-n1F3o8KU1EYimQ",
+   "kid": "Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ",
+   "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01",
+   "pop_message_hex": "47572d504552534f4e2d4b45592d76310030623666326331652d366135312d346337652d396134332d32643165356637613862303100576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51",
+   "pop": "oSpCR8Jil7RBP-uVRqj2veM2SVp2V6-9-P_MgYfxzyXYz7ohjELqcgK5qrkDeo06VjzGXvYhlZBcD7BHmJPnEg"
+  },
+  {
+   "name": "owner_local",
+   "d_hex": "c6f0454f72b3fa353b550ec05c96c06b068b77519ff0c516b1b71756a852a191",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsx_RAv1YJb88HDhkNYL58yLMQs0pwTOAA0C0sCbqj1GAs9jrXqoRV3IZuqcu11DC4VyhOG0jUplJ6isXI6Gq9Q",
+   "kid": "D2zwUutjgwu5-XnoO5EXR0EGxJDSEwcGFzQx7ZLOoXM",
+   "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b02",
+   "pop_message_hex": "47572d504552534f4e2d4b45592d76310030623666326331652d366135312d346337652d396134332d3264316535663761386230320044327a775575746a677775352d586e6f4f35455852304547784a445345776347467a5178375a4c4f6f584d",
+   "pop": "o7m9JfmAHAeCSHiU5p-6IGu7NhsOhbvMZWHsCrha6hmq7ptyQxgKZ2OEvNGytJ_QxgoCmPY3Id4J3iVBlgDIPA"
+  },
+  {
+   "name": "crew",
+   "d_hex": "e19e233ca460a4c0509ede21f56cd017df26151b8101e583cbb90ff6e102815d",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENe4eHsTPI_mYBn9nD_NUz-lkpxIxQgF88-qAhfWwcXNac0yJ6z3eYWdN4qJRHl0qtyZ2A8gVAk6ap-J19fKpnQ",
+   "kid": "Y1wbQa0wZEHxthESMjALpqs8yJKLX75yaJeXblYeynM",
+   "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03",
+   "pop_message_hex": "47572d504552534f4e2d4b45592d76310030623666326331652d366135312d346337652d396134332d3264316535663761386230330059317762516130775a454878746845534d6a414c70717338794a4b4c58373579614a6558626c5965796e4d",
+   "pop": "ZqNnFy35Ri289WrbeozmCp34srZDqtg1edQ50WjgBLin4yjOi4IhgeZ3-wqZ6yPcBbvcaolbyEQ4s7QACT7-pw"
+  },
+  {
+   "name": "captain_member",
+   "d_hex": "0220708560c820a031ba3670565715e2571d62b4a80911997ecdfb167aab4cb9",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5DvP3OKd86vC4VoxuqoiCpE5z8UiolblcxDrPbLdAssb3o5tKoRgbXBt84rhlo9x-FjxIjbatfeIfxggcrMmOQ",
+   "kid": "7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ",
+   "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+   "pop_message_hex": "47572d504552534f4e2d4b45592d76310030623666326331652d366135312d346337652d396134332d32643165356637613862303400374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51",
+   "pop": "4Obi3ne8TfE9b09NVjejosYKTo9GVAd3vgByYBtKwaEWnEcd8TcJhM-yCdrM1hlxI_LkEZg5o_O9JLSoxmPpIw"
+  },
+  {
+   "name": "observer",
+   "d_hex": "94a5d3a13f3278cb1879b084f4d3a78501ba35fe6f36c7dfb456b249310c047b",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHq1OIwDJciKBae10ZcQNoEUxC478FZKmhkloj57Fk_GzVIMbjTFbTwzCshZaPxg8CggHUa4RChnh0TEpgBSaqg",
+   "kid": "jWcqbxRRORr-3FBCYjSCLObiBkoYr4jmIdWSOyxOa1c",
+   "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b05",
+   "pop_message_hex": "47572d504552534f4e2d4b45592d76310030623666326331652d366135312d346337652d396134332d326431653566376138623035006a576371627852524f52722d33464243596a53434c4f6269426b6f5972346a6d496457534f79784f613163",
+   "pop": "hoUBG3KxdPkh3OuTOQ7w8MZLiqQO9cH_SztOVCMPbDdESCm-WxMoDEh8NoyEj_fkp_Yn7xiB-G6oSkYwiVpGDQ"
+  },
+  {
+   "name": "unlisted",
+   "d_hex": "057d4fdf63c738ae660ced69b1f0c146a3591ff6ecee480e2909b20824409456",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAm2d3_F2gw8SxA-wIek3mwWS25Bogx3FLP2pokgHALj69cfEW1G-JvUtlrH6Kj4-vI4V0ZGXv_QD96ESUOaguQ",
+   "kid": "ZMuiDwp05QUSr7T99twclYX2OivWBVF24gk5s55Pu9o",
+   "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b06",
+   "pop_message_hex": "47572d504552534f4e2d4b45592d76310030623666326331652d366135312d346337652d396134332d326431653566376138623036005a4d7569447770303551555372375439397477636c5958324f6976574256463234676b357335355075396f",
+   "pop": "e1W4Hl9KZ7m9UUcUIrx-lnRF1rErRHrlbk1A8Agw-AxGAOCBC6TShMVJFHis9zfUMgKfHFhhSLuNWio0BYZdNQ"
+  }
+ ],
+ "contexts": {
+  "main": {
+   "own_serial": "gw-gv-2622-0001",
+   "boot_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "record": {
+    "boat_uuid": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d",
+    "devices": [
+     "gw-gv-2622-0001",
+     "gw-gv-2622-0002"
+    ],
+    "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "members": [
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01",
+      "role": "owner",
+      "remote_access": true,
+      "keys": [
+       "owner"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b02",
+      "role": "owner",
+      "remote_access": false,
+      "keys": [
+       "owner_local"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "crew"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "captain_member"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b05",
+      "role": "observer",
+      "remote_access": true,
+      "keys": [
+       "observer"
+      ]
+     }
+    ],
+    "kid_counter": {
+     "Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ": 6
+    }
+   }
+  },
+  "upper_boat": {
+   "own_serial": "gw-gv-2622-0001",
+   "boot_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "record": {
+    "boat_uuid": "7B0E2A4C-1D3F-4A5B-9C8D-0E1F2A3B4C5D",
+    "devices": [
+     "gw-gv-2622-0001",
+     "gw-gv-2622-0002"
+    ],
+    "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "members": [
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01",
+      "role": "owner",
+      "remote_access": true,
+      "keys": [
+       "owner"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b02",
+      "role": "owner",
+      "remote_access": false,
+      "keys": [
+       "owner_local"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "crew"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "captain_member"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b05",
+      "role": "observer",
+      "remote_access": true,
+      "keys": [
+       "observer"
+      ]
+     }
+    ],
+    "kid_counter": {
+     "Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ": 6
+    }
+   }
+  },
+  "non_uuid_boat": {
+   "own_serial": "gw-gv-2622-0001",
+   "boot_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "record": {
+    "boat_uuid": "Boat-Alpha",
+    "devices": [
+     "gw-gv-2622-0001",
+     "gw-gv-2622-0002"
+    ],
+    "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "members": [
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01",
+      "role": "owner",
+      "remote_access": true,
+      "keys": [
+       "owner"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b02",
+      "role": "owner",
+      "remote_access": false,
+      "keys": [
+       "owner_local"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "crew"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "captain_member"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b05",
+      "role": "observer",
+      "remote_access": true,
+      "keys": [
+       "observer"
+      ]
+     }
+    ],
+    "kid_counter": {
+     "Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ": 6
+    }
+   }
+  },
+  "voice2": {
+   "own_serial": "gw-gv-2622-0002",
+   "boot_epoch": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e",
+   "record": {
+    "boat_uuid": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d",
+    "devices": [
+     "gw-gv-2622-0001",
+     "gw-gv-2622-0002"
+    ],
+    "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "members": [
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01",
+      "role": "owner",
+      "remote_access": true,
+      "keys": [
+       "owner"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b02",
+      "role": "owner",
+      "remote_access": false,
+      "keys": [
+       "owner_local"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "crew"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+      "role": "crew",
+      "remote_access": true,
+      "keys": [
+       "captain_member"
+      ]
+     },
+     {
+      "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b05",
+      "role": "observer",
+      "remote_access": true,
+      "keys": [
+       "observer"
+      ]
+     }
+    ],
+    "kid_counter": {
+     "Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ": 6
+    }
+   }
+  },
+  "no_record": {
+   "own_serial": "gw-gv-2622-0001",
+   "boot_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "record": null
+  }
+ },
+ "mqtt_cases": [
+  {
+   "name": "cmd_reboot_owner",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng",
+   "reason": "none",
+   "note": "a non-empty body, owner door"
+  },
+  {
+   "name": "empty_body_crew_remove",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/crew/remove",
+   "door": "crew/remove",
+   "need": "captain",
+   "key": "owner",
+   "body": "{}",
+   "payload": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"80iU-hInS0Sfkt_cF_dlOxSVm4uTzfdObGXY_2pLSGB0KYHzEZoN60kGqqAW_ZnFt5xSQqtCmF8oyiHz2DGmGA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f637265772f72656d6f7665007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "80iU-hInS0Sfkt_cF_dlOxSVm4uTzfdObGXY_2pLSGB0KYHzEZoN60kGqqAW_ZnFt5xSQqtCmF8oyiHz2DGmGA",
+   "reason": "none",
+   "note": "the body {} becomes {\"gw_auth\":...,\"sig\":...}; crew/remove is a door whatever its body (shadow.cpp:228)"
+  },
+  {
+   "name": "config_set_nested_non_ascii",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/config/set",
+   "door": "config/set",
+   "need": "owner_or_captain",
+   "key": "owner",
+   "body": "{\"location\":\"Proa \u2013 babor\",\"ignore_nmea_source\":{\"op\":\"add\",\"source_address\":35,\"pgn\":null}}",
+   "payload": "{\"location\":\"Proa \u2013 babor\",\"ignore_nmea_source\":{\"op\":\"add\",\"source_address\":35,\"pgn\":null},\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"xN7CBs4Xsa7R4ADe8_J-A6Fv_5Lgm2IL6vNZlmjjazh-oK1-EzTJD9gYD2cb-fhBLzPAYuMC81YQxGSqD9nDtg\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636f6e6669672f736574007b226c6f636174696f6e223a2250726f6120e28093206261626f72222c2269676e6f72655f6e6d65615f736f75726365223a7b226f70223a22616464222c22736f757263655f61646472657373223a33352c2270676e223a6e756c6c7d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "xN7CBs4Xsa7R4ADe8_J-A6Fv_5Lgm2IL6vNZlmjjazh-oK1-EzTJD9gYD2cb-fhBLzPAYuMC81YQxGSqD9nDtg",
+   "reason": "none",
+   "note": "nested object, null and a non-ASCII character, signed as UTF-8 bytes"
+  },
+  {
+   "name": "member_captain_signs_captain_door",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/commissioning/assign_crew",
+   "door": "commissioning/assign_crew",
+   "need": "self_or_captain",
+   "key": "captain_member",
+   "body": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c-7\"}",
+   "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c-7\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"rAbaS9D4foCEvzXLVwUusRl0yDB_GITnlJqcNn2S9jZM2Nx-yYWqCuwp271hTUE6C9YnLT8rz1G1z8fDG5-97w\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f636f6d6d697373696f6e696e672f61737369676e5f63726577007b226d6163223a2241413a42423a43433a44443a45453a3031222c22637265775f6e616d65223a22416e61222c22637265775f6964223a22632d37222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "rAbaS9D4foCEvzXLVwUusRl0yDB_GITnlJqcNn2S9jZM2Nx-yYWqCuwp271hTUE6C9YnLT8rz1G1z8fDG5-97w",
+   "reason": "none",
+   "note": "a listed crew member wearing the hat (shadow.cpp:396-401)"
+  },
+  {
+   "name": "member_captain_at_owner_door",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "captain_member",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"1axx1wXSTR598rzdEaHvgrDopAk8VejxEJbZNGg7ip6yp_T5O7HuXZEvJyjZ9nd2F6nzZ_6VpjtgaRPpvEbbjQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "1axx1wXSTR598rzdEaHvgrDopAk8VejxEJbZNGg7ip6yp_T5O7HuXZEvJyjZ9nd2F6nzZ_6VpjtgaRPpvEbbjQ",
+   "reason": "role",
+   "note": "the hat gives captain rights, never owner rights"
+  },
+  {
+   "name": "crew_at_captain_door",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/commissioning/assign_crew",
+   "door": "commissioning/assign_crew",
+   "need": "self_or_captain",
+   "key": "crew",
+   "body": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c-7\"}",
+   "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c-7\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Y1wbQa0wZEHxthESMjALpqs8yJKLX75yaJeXblYeynM\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"BwtZ0w4nVhvnssQ4_naQy6OtjjTPosvgxSXfKXmM03V6uPNw6uiUi06j1iqXI0Jv-trcccmBLdLtAPzakDDODg\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f636f6d6d697373696f6e696e672f61737369676e5f63726577007b226d6163223a2241413a42423a43433a44443a45453a3031222c22637265775f6e616d65223a22416e61222c22637265775f6964223a22632d37222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a2259317762516130775a454878746845534d6a414c70717338794a4b4c58373579614a6558626c5965796e4d222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "BwtZ0w4nVhvnssQ4_naQy6OtjjTPosvgxSXfKXmM03V6uPNw6uiUi06j1iqXI0Jv-trcccmBLdLtAPzakDDODg",
+   "reason": "role",
+   "note": "a crew member without the hat"
+  },
+  {
+   "name": "observer_at_captain_door",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/crew/watch_schedule",
+   "door": "crew/watch_schedule:watch_stopped",
+   "need": "captain",
+   "key": "observer",
+   "body": "{\"watch_stopped\":true}",
+   "payload": "{\"watch_stopped\":true,\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"jWcqbxRRORr-3FBCYjSCLObiBkoYr4jmIdWSOyxOa1c\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"aCsve9-OUzaB3dwFMeYP1HoS4JDERNtRhp9Or2nQcAnLI701Y5FHrRXGLdoJFHrDjkzPibK9qoTcFKIc1-NdBg\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f637265772f77617463685f7363686564756c65007b2277617463685f73746f70706564223a747275652c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a226a576371627852524f52722d33464243596a53434c4f6269426b6f5972346a6d496457534f79784f613163222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "aCsve9-OUzaB3dwFMeYP1HoS4JDERNtRhp9Or2nQcAnLI701Y5FHrRXGLdoJFHrDjkzPibK9qoTcFKIc1-NdBg",
+   "reason": "role",
+   "note": "an observer is read-only at every door"
+  },
+  {
+   "name": "target_without_gw_prefix",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"p8Hml4N3fGlaY2ZqP-1vziy-5tzMBp7ZwplQ3Nkvs8jWR2Aag8IaD5j4nJlGuO23-uA27jt5hpw_7KqS27Mv4w\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "p8Hml4N3fGlaY2ZqP-1vziy-5tzMBp7ZwplQ3Nkvs8jWR2Aag8IaD5j4nJlGuO23-uA27jt5hpw_7KqS27Mv4w",
+   "reason": "none",
+   "note": "a_target 'gv-2622-0001' canonicalises to own_serial (S2.6)"
+  },
+  {
+   "name": "target_uppercase",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"GW-GV-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"cdYMvomwtP12BTmVw00xVCnu8up9Tp1iMJKWE7XILJC-cnDne_C9ZVmbMe021jc3dDUMTgN3Qjgwyvyt52Kgbw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2247572d47562d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "cdYMvomwtP12BTmVw00xVCnu8up9Tp1iMJKWE7XILJC-cnDne_C9ZVmbMe021jc3dDUMTgN3Qjgwyvyt52Kgbw",
+   "reason": "none",
+   "note": "a_target 'GW-GV-2622-0001' canonicalises to own_serial"
+  },
+  {
+   "name": "boat_lowercase_vs_uppercase_record",
+   "context": "upper_boat",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng",
+   "reason": "none",
+   "note": "UUID-form a_boat compared ignoring ASCII case (S2.6)"
+  },
+  {
+   "name": "param_set_single_idle_owner",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/param/set",
+   "door": "param/set",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"rid\":\"r-1\",\"set\":{\"led.single_idle\":true}}",
+   "payload": "{\"rid\":\"r-1\",\"set\":{\"led.single_idle\":true},\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"ZQKoaorXTGnMWJapg1s0x6Dy_cbWQgbQvn4epthHEoRAvyjNGU_ghQKgBe-j9vlYjUfgbqLUfFLZCydeoGbIRA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f706172616d2f736574007b22726964223a22722d31222c22736574223a7b226c65642e73696e676c655f69646c65223a747275657d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "ZQKoaorXTGnMWJapg1s0x6Dy_cbWQgbQvn4epthHEoRAvyjNGU_ghQKgBe-j9vlYjUfgbqLUfFLZCydeoGbIRA",
+   "reason": "none",
+   "note": "param/set naming an owner-only rights row is the owner's door (shadow.cpp param_set_door)"
+  },
+  {
+   "name": "param_set_single_idle_captain_refused",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/param/set",
+   "door": "param/set",
+   "need": "owner",
+   "key": "captain_member",
+   "body": "{\"rid\":\"r-2\",\"set\":{\"led.single_idle\":true}}",
+   "payload": "{\"rid\":\"r-2\",\"set\":{\"led.single_idle\":true},\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"N1pIeO-NTBMjlhNC27DtC7ICR9um-_-KsFrnYfQ3woyU7vT7pdZxadLw3V2Famp-Gn-oU0KF6j5T0RW2eC4YGw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f706172616d2f736574007b22726964223a22722d32222c22736574223a7b226c65642e73696e676c655f69646c65223a747275657d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "N1pIeO-NTBMjlhNC27DtC7ICR9um-_-KsFrnYfQ3woyU7vT7pdZxadLw3V2Famp-Gn-oU0KF6j5T0RW2eC4YGw",
+   "reason": "role",
+   "note": "the hat gives captain rights, never the owner's single-LED switch"
+  },
+  {
+   "name": "sail_inventory_signed",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/command/sail_inventory",
+   "door": "command/sail_inventory",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"sails\":[{\"id\":\"main\",\"area_m2\":30}],\"presets\":[]}",
+   "payload": "{\"sails\":[{\"id\":\"main\",\"area_m2\":30}],\"presets\":[],\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"PTu-81REEEIRyOaVOndI9UmIikvxH2YuV4GmXV54b3tFp9gvKVp_PkoRXqUO2o0cf3zg2L3Wp5yGBLXAkYYuGQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f636f6d6d616e642f7361696c5f696e76656e746f7279007b227361696c73223a5b7b226964223a226d61696e222c22617265615f6d32223a33307d5d2c2270726573657473223a5b5d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "PTu-81REEEIRyOaVOndI9UmIikvxH2YuV4GmXV54b3tFp9gvKVp_PkoRXqUO2o0cf3zg2L3Wp5yGBLXAkYYuGQ",
+   "reason": "none",
+   "note": "a U-door (S2.6); the body field is what the strip must give navigation"
+  },
+  {
+   "name": "trailing_bytes",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng\"} ",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng",
+   "reason": "malformed",
+   "note": "bytes after the sig suffix"
+  },
+  {
+   "name": "gw_auth_without_sig",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": null,
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"}}",
+   "message_hex": null,
+   "sig": null,
+   "reason": "malformed",
+   "note": "gw_auth present, no sig"
+  },
+  {
+   "name": "sig_not_last",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng\",\"x\":1}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng",
+   "reason": "malformed",
+   "note": "a member follows sig"
+  },
+  {
+   "name": "a_ctr_zero",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":0,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Xpk8WdzRDsYTyBE2w23H1FL4j3V0wySoHW91iAxorUeF3fxLzJw-aFLviOzxrKM6DhwiuLuMetgwziNzfOJTuw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a302c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Xpk8WdzRDsYTyBE2w23H1FL4j3V0wySoHW91iAxorUeF3fxLzJw-aFLviOzxrKM6DhwiuLuMetgwziNzfOJTuw",
+   "reason": "counter",
+   "note": "a_ctr 0 is below the S2.6 range; safe_uint reads it, and 0 <= high-water"
+  },
+  {
+   "name": "a_ctr_above_2p53",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":9007199254740992,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"EvgBklHG9H4lA88pqVsy0-wz20syawLPOs7umNddHZN4iaXWcRtXTrygto6jZCeHLK3Zfsln8DCWCviDlz5F7A\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a393030373139393235343734303939322c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "EvgBklHG9H4lA88pqVsy0-wz20syawLPOs7umNddHZN4iaXWcRtXTrygto6jZCeHLK3Zfsln8DCWCviDlz5F7A",
+   "reason": "malformed",
+   "note": "a_ctr 2^53 is outside safe_uint (strict_json.cpp:140-154)"
+  },
+  {
+   "name": "a_ctr_max",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":9007199254740991,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"u-8Ix91Hv6GJ9UHHiKTd7WSNaQ3lQGEiygBqtR9AjuJKXIrE3RWQjX77w2OxHCkZLkOIjAXkM1uqlXhmuJEdzw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a393030373139393235343734303939312c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "u-8Ix91Hv6GJ9UHHiKTd7WSNaQ3lQGEiygBqtR9AjuJKXIrE3RWQjX77w2OxHCkZLkOIjAXkM1uqlXhmuJEdzw",
+   "reason": "none",
+   "note": "a_ctr 2^53-1, the top of the range"
+  },
+  {
+   "name": "counter_replay",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":6,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"rPe9oOF6I4-wDk4vvhUe7k-nQMyxeE3gX_vbunB2s6aILQhF2pKD7_PQydMjECsayLyBc1CgQ3qsceNEy-zcdA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a362c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "rPe9oOF6I4-wDk4vvhUe7k-nQMyxeE3gX_vbunB2s6aILQhF2pKD7_PQydMjECsayLyBc1CgQ3qsceNEy-zcdA",
+   "reason": "counter",
+   "note": "a_ctr equal to the high-water"
+  },
+  {
+   "name": "wrong_topic",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"colJO50nnh6joFJKrFKeDwm9DxoOQo76CMgpmMpKHlEQzQmiK9y2VmDC-CQuIph8_F0f6hIREJmKwPx4FySZ6g\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "colJO50nnh6joFJKrFKeDwm9DxoOQo76CMgpmMpKHlEQzQmiK9y2VmDC-CQuIph8_F0f6hIREJmKwPx4FySZ6g",
+   "signed_message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "reason": "bad_sig",
+   "note": "signed for another Voice's topic, sent on this one"
+  },
+  {
+   "name": "bad_sig_flipped",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7Ag\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng",
+   "reason": "bad_sig",
+   "note": "one signature character changed"
+  },
+  {
+   "name": "unknown_kid",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "unlisted",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"ZMuiDwp05QUSr7T99twclYX2OivWBVF24gk5s55Pu9o\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"HP7J6qVqjwBYIV_oVJdFSEHTBMVVdvFjNIMlGw3nGSF6Z1QhkLHeEf3bVxKMYVBa09XGNWUJSVYh8Z4z7or1jw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a225a4d7569447770303551555372375439397477636c5958324f6976574256463234676b357335355075396f222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "HP7J6qVqjwBYIV_oVJdFSEHTBMVVdvFjNIMlGw3nGSF6Z1QhkLHeEf3bVxKMYVBa09XGNWUJSVYh8Z4z7or1jw",
+   "reason": "unknown_kid",
+   "note": "a key no member holds"
+  },
+  {
+   "name": "another_boat",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"5d1c9e2b-8f4a-4b6c-a1d2-3e4f5a6b7c8d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"A3m0fNDoUQMf0RtmIBUsdBoRmkKYpg1wpnmBMnmlNoOslApPCQeEQ3KiqhugMlh1xqgaYeqjYKwqNVt_qU5oSw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2235643163396532622d386634612d346236632d613164322d336534663561366237633864222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "A3m0fNDoUQMf0RtmIBUsdBoRmkKYpg1wpnmBMnmlNoOslApPCQeEQ3KiqhugMlh1xqgaYeqjYKwqNVt_qU5oSw",
+   "reason": "boat",
+   "note": "another boat UUID"
+  },
+  {
+   "name": "non_uuid_boat_case_differs",
+   "context": "non_uuid_boat",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"boat-alpha\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"RH3dWZSg9PV1XJLzSkUOx011FPtJNiP0VYDXwTdHw6z19nEVrCYxEhnND18PSJdUolzsLOZ_PoAK6Ao06P63HA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a22626f61742d616c706861222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "RH3dWZSg9PV1XJLzSkUOx011FPtJNiP0VYDXwTdHw6z19nEVrCYxEhnND18PSJdUolzsLOZ_PoAK6Ao06P63HA",
+   "reason": "boat",
+   "note": "a non-UUID boat differing only in case is compared exactly"
+  },
+  {
+   "name": "foreign_target",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Fg2gGMluF0FSTT3-zNRx-irCEFaIOVRqTHQNYhDCHQVuemYwJO9Vodne4J0ZJnGisuySs6SdpRqW4z6K2shQuQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Fg2gGMluF0FSTT3-zNRx-irCEFaIOVRqTHQNYhDCHQVuemYwJO9Vodne4J0ZJnGisuySs6SdpRqW4z6K2shQuQ",
+   "reason": "target",
+   "note": "a_target names another Voice"
+  },
+  {
+   "name": "target_no_canonical_form",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"voice-one\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Sl5Jpz2Nl3SoOS20p--pb2k4mr2784nKHMQAsgRFvWQ_bWDcwhjAQ8iEs-YdQ-4v_uVpozCtjGZveixafgZXsg\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a22766f6963652d6f6e65222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Sl5Jpz2Nl3SoOS20p--pb2k4mr2784nKHMQAsgRFvWQ_bWDcwhjAQ8iEs-YdQ-4v_uVpozCtjGZveixafgZXsg",
+   "reason": "target",
+   "note": "an empty canonical form gives target"
+  },
+  {
+   "name": "wrong_epoch",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"qouaeyPjNGOH8fEF5OA7cecm8Ncz3ThaHrs-acIKjrGhN8VB5_4P_mExh2pVeXC92xqomqWpgT4z3yU3Sqx72w\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+   "sig": "qouaeyPjNGOH8fEF5OA7cecm8Ncz3ThaHrs-acIKjrGhN8VB5_4P_mExh2pVeXC92xqomqWpgT4z3yU3Sqx72w",
+   "reason": "boot_epoch",
+   "note": "a write captured before a re-flash"
+  },
+  {
+   "name": "walk_on_unsigned",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/commissioning/assign_crew",
+   "door": "commissioning/assign_crew",
+   "need": "self_or_captain",
+   "key": null,
+   "body": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c-7\"}",
+   "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c-7\"}",
+   "message_hex": null,
+   "sig": null,
+   "reason": "no_sig",
+   "note": "a walk-on captain's write goes unsigned at step 5"
+  },
+  {
+   "name": "no_record_held",
+   "context": "no_record",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"reboot\"}",
+   "payload": "{\"command\":\"reboot\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227265626f6f74222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "Yk469x5Mehwr2OX7115WeoH8woR4wt78X4za8hONzLDSsHVjmCETl-W0QJnLRMk04_8251k8US16ug5d1PQ7ng",
+   "reason": "no_record",
+   "note": "a Voice with no record"
+  },
+  {
+   "name": "fleet_sail_inventory_master_epoch",
+   "context": "voice2",
+   "via": "lan",
+   "topic": "gw/v1/command/sail_inventory",
+   "door": "command/sail_inventory",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"sails\":[{\"id\":\"main\",\"area_m2\":30}],\"presets\":[]}",
+   "payload": "{\"sails\":[{\"id\":\"main\",\"area_m2\":30}],\"presets\":[],\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"PTu-81REEEIRyOaVOndI9UmIikvxH2YuV4GmXV54b3tFp9gvKVp_PkoRXqUO2o0cf3zg2L3Wp5yGBLXAkYYuGQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f636f6d6d616e642f7361696c5f696e76656e746f7279007b227361696c73223a5b7b226964223a226d61696e222c22617265615f6d32223a33307d5d2c2270726573657473223a5b5d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "PTu-81REEEIRyOaVOndI9UmIikvxH2YuV4GmXV54b3tFp9gvKVp_PkoRXqUO2o0cf3zg2L3Wp5yGBLXAkYYuGQ",
+   "from_fleet": true,
+   "master_serial": "gw-gv-2622-0001",
+   "master_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "reason": "none",
+   "note": "signed toward the master with the master's boot_epoch"
+  },
+  {
+   "name": "fleet_config_fleet_master_epoch",
+   "context": "voice2",
+   "via": "lan",
+   "topic": "gw/v1/config/fleet",
+   "door": "config/fleet",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"app_push\":true,\"fleet\":[]}",
+   "payload": "{\"app_push\":true,\"fleet\":[],\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"KxjoJPNVnBiaPcHK2C8qGkTjdS4FaUhXufxGOkttbMpKELyKhd_3WREcwxnFjHJDhsosTJPXKAyXO8LGdt4x9A\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f636f6e6669672f666c656574007b226170705f70757368223a747275652c22666c656574223a5b5d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "KxjoJPNVnBiaPcHK2C8qGkTjdS4FaUhXufxGOkttbMpKELyKhd_3WREcwxnFjHJDhsosTJPXKAyXO8LGdt4x9A",
+   "from_fleet": true,
+   "master_serial": "gw-gv-2622-0001",
+   "master_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "reason": "none",
+   "note": "an owner's push signed toward the master with the master's boot_epoch"
+  },
+  {
+   "name": "fleet_config_fleet_own_epoch",
+   "context": "voice2",
+   "via": "lan",
+   "topic": "gw/v1/config/fleet",
+   "door": "config/fleet",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"app_push\":true,\"fleet\":[]}",
+   "payload": "{\"app_push\":true,\"fleet\":[],\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"sCHPEnBsi5NO7AHnuHnxJaTCWnRyKWo15UOtYoPmLOjvg4AsxN1JC7ZCVc38UYlnzNDJ-8MPT1UL_oA-QfmRxw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f636f6e6669672f666c656574007b226170705f70757368223a747275652c22666c656574223a5b5d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+   "sig": "sCHPEnBsi5NO7AHnuHnxJaTCWnRyKWo15UOtYoPmLOjvg4AsxN1JC7ZCVc38UYlnzNDJ-8MPT1UL_oA-QfmRxw",
+   "from_fleet": true,
+   "master_serial": "gw-gv-2622-0001",
+   "master_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "reason": "boot_epoch",
+   "note": "signed toward the master with the satellite's own boot_epoch"
+  },
+  {
+   "name": "fleet_sail_inventory_master_epoch_unread",
+   "context": "voice2",
+   "via": "lan",
+   "topic": "gw/v1/command/sail_inventory",
+   "door": "command/sail_inventory",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"sails\":[{\"id\":\"main\",\"area_m2\":30}],\"presets\":[]}",
+   "payload": "{\"sails\":[{\"id\":\"main\",\"area_m2\":30}],\"presets\":[],\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"PTu-81REEEIRyOaVOndI9UmIikvxH2YuV4GmXV54b3tFp9gvKVp_PkoRXqUO2o0cf3zg2L3Wp5yGBLXAkYYuGQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f636f6d6d616e642f7361696c5f696e76656e746f7279007b227361696c73223a5b7b226964223a226d61696e222c22617265615f6d32223a33307d5d2c2270726573657473223a5b5d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "PTu-81REEEIRyOaVOndI9UmIikvxH2YuV4GmXV54b3tFp9gvKVp_PkoRXqUO2o0cf3zg2L3Wp5yGBLXAkYYuGQ",
+   "from_fleet": true,
+   "master_serial": "gw-gv-2622-0001",
+   "master_epoch": null,
+   "reason": "boot_epoch",
+   "note": "the master's /status not read yet (master_epoch null): fails closed"
+  },
+  {
+   "name": "fleet_crew_remove_master_epoch",
+   "context": "voice2",
+   "via": "lan",
+   "topic": "gw/v1/crew/remove",
+   "door": "crew/remove",
+   "need": "captain",
+   "key": "owner",
+   "body": "{}",
+   "payload": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"80iU-hInS0Sfkt_cF_dlOxSVm4uTzfdObGXY_2pLSGB0KYHzEZoN60kGqqAW_ZnFt5xSQqtCmF8oyiHz2DGmGA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f637265772f72656d6f7665007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "80iU-hInS0Sfkt_cF_dlOxSVm4uTzfdObGXY_2pLSGB0KYHzEZoN60kGqqAW_ZnFt5xSQqtCmF8oyiHz2DGmGA",
+   "from_fleet": true,
+   "master_serial": "gw-gv-2622-0001",
+   "master_epoch": "0f1e2d3c-4b5a-4968-8776-655443322110",
+   "reason": "none",
+   "note": "a door signed toward the authority, the master, with the master's boot_epoch"
+  }
+ ],
+ "rest_cases": [
+  {
+   "name": "post_items_owner",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/maintenance/items",
+   "query": null,
+   "door": "POST /api/v1/maintenance/items",
+   "need": "owner_or_captain",
+   "key": "owner",
+   "body": "{\"name\":\"Impeller\",\"interval_hours\":200}",
+   "a_body": "hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI\"},\"sig\":\"5TraxjUipX48Vr9SowGfI3O8YnKCgNJbZ-RjKH9uhDCUOxX0QCyLO739aV9pZ_dhzkk5f-xASewIuxWB5xamJQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f6d61696e74656e616e63652f6974656d73007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2268796436713138776173366b34505f5130706c777743397366657530414b4a433844715839555334775a49227d",
+   "sig": "5TraxjUipX48Vr9SowGfI3O8YnKCgNJbZ-RjKH9uhDCUOxX0QCyLO739aV9pZ_dhzkk5f-xASewIuxWB5xamJQ",
+   "reason": "none",
+   "note": "POST, non-empty body"
+  },
+  {
+   "name": "put_item_owner",
+   "context": "main",
+   "via": "rest",
+   "method": "PUT",
+   "path": "/api/v1/maintenance/items/42",
+   "query": null,
+   "door": "PUT /api/v1/maintenance/items/{id}",
+   "need": "owner_or_captain",
+   "key": "owner",
+   "body": "{\"name\":\"Impeller kit\"}",
+   "a_body": "aAg3Jp4sCUaOpL-QzWkjR0T6SbIxePtB53vsram01c8",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"aAg3Jp4sCUaOpL-QzWkjR0T6SbIxePtB53vsram01c8\"},\"sig\":\"sDJ0kB0yX1LDh2uuzZPe9CZchM84wTHBqIt6lykY69znD2fbzKO_qv4jqIuW9uJS7xRu5hzsxtdVATxvlvbqGA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100505554202f6170692f76312f6d61696e74656e616e63652f6974656d732f3432007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a22614167334a7034734355614f704c2d517a576b6a5230543653624978655074423533767372616d30316338227d",
+   "sig": "sDJ0kB0yX1LDh2uuzZPe9CZchM84wTHBqIt6lykY69znD2fbzKO_qv4jqIuW9uJS7xRu5hzsxtdVATxvlvbqGA",
+   "reason": "none",
+   "note": "PUT"
+  },
+  {
+   "name": "delete_item_empty_body",
+   "context": "main",
+   "via": "rest",
+   "method": "DELETE",
+   "path": "/api/v1/maintenance/items/42",
+   "query": null,
+   "door": "DELETE /api/v1/maintenance/items/{id}",
+   "need": "owner_or_captain",
+   "key": "owner",
+   "body": "",
+   "a_body": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU\"},\"sig\":\"BzBUJ6hCuSdFJZnj88f6E2UsTAhOVih2-68C8gPc7Aks5fMjK5g9_lBqf9Osj9z2C5On0iXlNGqdURjjF4JwQg\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310044454c455445202f6170692f76312f6d61696e74656e616e63652f6974656d732f3432007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a223437444551706a38484253612d5f54496d572d354a4365755165526b6d354e4d704a575a47336853754655227d",
+   "sig": "BzBUJ6hCuSdFJZnj88f6E2UsTAhOVih2-68C8gPc7Aks5fMjK5g9_lBqf9Osj9z2C5On0iXlNGqdURjjF4JwQg",
+   "reason": "none",
+   "note": "DELETE with no body: a_body is the SHA-256 of zero bytes"
+  },
+  {
+   "name": "reboot_empty_object",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/reboot",
+   "query": null,
+   "door": "POST /api/v1/reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{}",
+   "a_body": "RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o\"},\"sig\":\"cgxrbtgDYTBplEzFmYo4I17gJauLsFqwnad4wrrBOsDww3BFsvqz1HZiaKTk_A9wp3M4xa49fnRSmB3-TCJeOQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2252424e766f31577a5a346f5252713057392d686b6e7054375438496635333644454d4267396879715f346f227d",
+   "sig": "cgxrbtgDYTBplEzFmYo4I17gJauLsFqwnad4wrrBOsDww3BFsvqz1HZiaKTk_A9wp3M4xa49fnRSmB3-TCJeOQ",
+   "reason": "none",
+   "note": "the body {}"
+  },
+  {
+   "name": "delete_event_with_query",
+   "context": "main",
+   "via": "rest",
+   "method": "DELETE",
+   "path": "/api/v1/maintenance/events/9",
+   "query": "reason=duplicate",
+   "door": "DELETE /api/v1/maintenance/events/{id}",
+   "need": "self_or_captain",
+   "key": "owner",
+   "body": "",
+   "a_body": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU\"},\"sig\":\"-pGZZGydpFH0DVbReLOdKVfzXj923b6HSSgDNIWrrrWwkxoDf_3m5C1BubYJr_BhYVYG7N_BYo2NYjhZlnJK5A\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310044454c455445202f6170692f76312f6d61696e74656e616e63652f6576656e74732f393f726561736f6e3d6475706c6963617465007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a223437444551706a38484253612d5f54496d572d354a4365755165526b6d354e4d704a575a47336853754655227d",
+   "sig": "-pGZZGydpFH0DVbReLOdKVfzXj923b6HSSgDNIWrrrWwkxoDf_3m5C1BubYJr_BhYVYG7N_BYo2NYjhZlnJK5A",
+   "reason": "none",
+   "note": "a query is signed after '?'"
+  },
+  {
+   "name": "splice_owner_with_remote_access",
+   "context": "main",
+   "via": "splice",
+   "method": "POST",
+   "path": "/api/v1/maintenance/items",
+   "query": null,
+   "door": "POST /api/v1/maintenance/items",
+   "need": "owner_or_captain",
+   "key": "owner",
+   "body": "{\"name\":\"Impeller\",\"interval_hours\":200}",
+   "a_body": "hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI\"},\"sig\":\"5TraxjUipX48Vr9SowGfI3O8YnKCgNJbZ-RjKH9uhDCUOxX0QCyLO739aV9pZ_dhzkk5f-xASewIuxWB5xamJQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f6d61696e74656e616e63652f6974656d73007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2268796436713138776173366b34505f5130706c777743397366657530414b4a433844715839555334775a49227d",
+   "sig": "5TraxjUipX48Vr9SowGfI3O8YnKCgNJbZ-RjKH9uhDCUOxX0QCyLO739aV9pZ_dhzkk5f-xASewIuxWB5xamJQ",
+   "reason": "none",
+   "note": "a loopback peer is via=splice (shadow.cpp:767)"
+  },
+  {
+   "name": "splice_owner_without_remote_access",
+   "context": "main",
+   "via": "splice",
+   "method": "POST",
+   "path": "/api/v1/maintenance/items",
+   "query": null,
+   "door": "POST /api/v1/maintenance/items",
+   "need": "owner_or_captain",
+   "key": "owner_local",
+   "body": "{\"name\":\"Impeller\",\"interval_hours\":200}",
+   "a_body": "hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"D2zwUutjgwu5-XnoO5EXR0EGxJDSEwcGFzQx7ZLOoXM\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI\"},\"sig\":\"_tVyD9Ps7b_Ut4JB-MDV7YHH0Fkl1UqRc2JFY6J0XRds455MO3BMOvp2pRpvCj-GmeGk3M4lT3qOllCxhwgLPQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f6d61696e74656e616e63652f6974656d73007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a2244327a775575746a677775352d586e6f4f35455852304547784a445345776347467a5178375a4c4f6f584d222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2268796436713138776173366b34505f5130706c777743397366657530414b4a433844715839555334775a49227d",
+   "sig": "_tVyD9Ps7b_Ut4JB-MDV7YHH0Fkl1UqRc2JFY6J0XRds455MO3BMOvp2pRpvCj-GmeGk3M4lT3qOllCxhwgLPQ",
+   "reason": "role",
+   "note": "ashore needs remote_access (shadow.cpp:405)"
+  },
+  {
+   "name": "lan_owner_without_remote_access",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/maintenance/items",
+   "query": null,
+   "door": "POST /api/v1/maintenance/items",
+   "need": "owner_or_captain",
+   "key": "owner_local",
+   "body": "{\"name\":\"Impeller\",\"interval_hours\":200}",
+   "a_body": "hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"D2zwUutjgwu5-XnoO5EXR0EGxJDSEwcGFzQx7ZLOoXM\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"hyd6q18was6k4P_Q0plwwC9sfeu0AKJC8DqX9US4wZI\"},\"sig\":\"_tVyD9Ps7b_Ut4JB-MDV7YHH0Fkl1UqRc2JFY6J0XRds455MO3BMOvp2pRpvCj-GmeGk3M4lT3qOllCxhwgLPQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f6d61696e74656e616e63652f6974656d73007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a2244327a775575746a677775352d586e6f4f35455852304547784a445345776347467a5178375a4c4f6f584d222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2268796436713138776173366b34505f5130706c777743397366657530414b4a433844715839555334775a49227d",
+   "sig": "_tVyD9Ps7b_Ut4JB-MDV7YHH0Fkl1UqRc2JFY6J0XRds455MO3BMOvp2pRpvCj-GmeGk3M4lT3qOllCxhwgLPQ",
+   "reason": "none",
+   "note": "on the LAN remote_access is not read"
+  },
+  {
+   "name": "member_captain_rest",
+   "context": "main",
+   "via": "rest",
+   "method": "PUT",
+   "path": "/api/v1/log-notes/7",
+   "query": null,
+   "door": "PUT /api/v1/log-notes/{id}",
+   "need": "self_or_captain",
+   "key": "captain_member",
+   "body": "{\"message\":\"Reefed at 18:00\"}",
+   "a_body": "Vn_9L6teKQN95yapcgIEGJROKAvAaPRz53qLP2tCxJI",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"Vn_9L6teKQN95yapcgIEGJROKAvAaPRz53qLP2tCxJI\"},\"sig\":\"6n8e0QXF7rVgu4ygIzNYZm8DiC6NZHwfRTaXib6UDuoqVEMZs8DIli9SNGrFQ1Qw9YOm4yc_no8gum9ZFZUSrA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100505554202f6170692f76312f6c6f672d6e6f7465732f37007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a22566e5f394c3674654b514e393579617063674945474a524f4b4176416150527a3533714c50327443784a49227d",
+   "sig": "6n8e0QXF7rVgu4ygIzNYZm8DiC6NZHwfRTaXib6UDuoqVEMZs8DIli9SNGrFQ1Qw9YOm4yc_no8gum9ZFZUSrA",
+   "reason": "none",
+   "note": "a listed member captain at a captain door"
+  },
+  {
+   "name": "relay_prefixed_path",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/reboot",
+   "query": null,
+   "door": "POST /api/v1/reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{}",
+   "a_body": "RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o\"},\"sig\":\"SKf2rX5inh-xEPF-2WGmifW1AXRcwBXduO_FdipFksjuDQXq06NMhBQMgCFssVEKN-z6Rxr6CGTrfrlvW1Eq4A\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2252424e766f31577a5a346f5252713057392d686b6e7054375438496635333644454d4267396879715f346f227d",
+   "sig": "SKf2rX5inh-xEPF-2WGmifW1AXRcwBXduO_FdipFksjuDQXq06NMhBQMgCFssVEKN-z6Rxr6CGTrfrlvW1Eq4A",
+   "signed_message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6465766963652f67772d67762d323632322d303030312f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2252424e766f31577a5a346f5252713057392d686b6e7054375438496635333644454d4267396879715f346f227d",
+   "reason": "bad_sig",
+   "note": "signed over /device/<id>/api/v1/...; the Voice sees /api/v1/..."
+  },
+  {
+   "name": "unsigned_query",
+   "context": "main",
+   "via": "rest",
+   "method": "DELETE",
+   "path": "/api/v1/maintenance/events/9",
+   "query": "reason=duplicate",
+   "door": "DELETE /api/v1/maintenance/events/{id}",
+   "need": "self_or_captain",
+   "key": "owner",
+   "body": "",
+   "a_body": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU\"},\"sig\":\"GN3ZdjlxzPldX7-XFWx_9GG2lPqZTDTiFy-FTkDJdPUmIB8Y0zgSriE-SxdjFfMSyB0Bh8XnDKf-fLgIc1LcVA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310044454c455445202f6170692f76312f6d61696e74656e616e63652f6576656e74732f393f726561736f6e3d6475706c6963617465007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a223437444551706a38484253612d5f54496d572d354a4365755165526b6d354e4d704a575a47336853754655227d",
+   "sig": "GN3ZdjlxzPldX7-XFWx_9GG2lPqZTDTiFy-FTkDJdPUmIB8Y0zgSriE-SxdjFfMSyB0Bh8XnDKf-fLgIc1LcVA",
+   "signed_message_hex": "47572d5349474e45442d57524954452d76310044454c455445202f6170692f76312f6d61696e74656e616e63652f6576656e74732f39007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a223437444551706a38484253612d5f54496d572d354a4365755165526b6d354e4d704a575a47336853754655227d",
+   "reason": "bad_sig",
+   "note": "the request carries a query the signature does not cover"
+  },
+  {
+   "name": "other_item_id",
+   "context": "main",
+   "via": "rest",
+   "method": "PUT",
+   "path": "/api/v1/maintenance/items/43",
+   "query": null,
+   "door": "PUT /api/v1/maintenance/items/{id}",
+   "need": "owner_or_captain",
+   "key": "owner",
+   "body": "{\"name\":\"Impeller kit\"}",
+   "a_body": "aAg3Jp4sCUaOpL-QzWkjR0T6SbIxePtB53vsram01c8",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"aAg3Jp4sCUaOpL-QzWkjR0T6SbIxePtB53vsram01c8\"},\"sig\":\"sDJ0kB0yX1LDh2uuzZPe9CZchM84wTHBqIt6lykY69znD2fbzKO_qv4jqIuW9uJS7xRu5hzsxtdVATxvlvbqGA\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100505554202f6170692f76312f6d61696e74656e616e63652f6974656d732f3433007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a22614167334a7034734355614f704c2d517a576b6a5230543653624978655074423533767372616d30316338227d",
+   "sig": "sDJ0kB0yX1LDh2uuzZPe9CZchM84wTHBqIt6lykY69znD2fbzKO_qv4jqIuW9uJS7xRu5hzsxtdVATxvlvbqGA",
+   "signed_message_hex": "47572d5349474e45442d57524954452d763100505554202f6170692f76312f6d61696e74656e616e63652f6974656d732f3432007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a22614167334a7034734355614f704c2d517a576b6a5230543653624978655074423533767372616d30316338227d",
+   "reason": "bad_sig",
+   "note": "signed for item 42, sent to item 43"
+  },
+  {
+   "name": "rest_unknown_kid",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/reboot",
+   "query": null,
+   "door": "POST /api/v1/reboot",
+   "need": "owner",
+   "key": "unlisted",
+   "body": "{}",
+   "a_body": "RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"ZMuiDwp05QUSr7T99twclYX2OivWBVF24gk5s55Pu9o\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o\"},\"sig\":\"mCV0uD4k1A3Ay0cHiHt13ZG2jt5_tMa9MJzMSIEHOdRc5-c1ZrqwljIwBLzclzqrmbUn-9Kar8mLwZMsF1jRjw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a225a4d7569447770303551555372375439397477636c5958324f6976574256463234676b357335355075396f222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2252424e766f31577a5a346f5252713057392d686b6e7054375438496635333644454d4267396879715f346f227d",
+   "sig": "mCV0uD4k1A3Ay0cHiHt13ZG2jt5_tMa9MJzMSIEHOdRc5-c1ZrqwljIwBLzclzqrmbUn-9Kar8mLwZMsF1jRjw",
+   "reason": "unknown_kid",
+   "note": "a key no member holds"
+  },
+  {
+   "name": "rest_counter_replay",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/reboot",
+   "query": null,
+   "door": "POST /api/v1/reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{}",
+   "a_body": "RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":6,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o\"},\"sig\":\"_pmzp02vxXHG4RANgiJiqDaNOnPW6wuS7cUddRgaKhKke8emiSNFSM7T4vyStVjFOga982KylLGoAO9p4rkckw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a362c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2252424e766f31577a5a346f5252713057392d686b6e7054375438496635333644454d4267396879715f346f227d",
+   "sig": "_pmzp02vxXHG4RANgiJiqDaNOnPW6wuS7cUddRgaKhKke8emiSNFSM7T4vyStVjFOga982KylLGoAO9p4rkckw",
+   "reason": "counter",
+   "note": "a_ctr equal to the high-water"
+  }
+ ],
+ "rest_body_binding": [
+  {
+   "name": "a_body_missing",
+   "binding": "missing",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/reboot",
+   "query": null,
+   "door": "POST /api/v1/reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{}",
+   "a_body": null,
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"UWSBKWwP-E7Qdmoz4LRR50jabNwTZxEiOjkxi8H_CLpoHZYDvFRcKrP7Y6DbhQ2LyM_HKa1CPyt9Lktgw4f2Fw\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "UWSBKWwP-E7Qdmoz4LRR50jabNwTZxEiOjkxi8H_CLpoHZYDvFRcKrP7Y6DbhQ2LyM_HKa1CPyt9Lktgw4f2Fw",
+   "reason": "malformed",
+   "note": "a REST header must carry a_body (shadow.cpp:444)"
+  },
+  {
+   "name": "a_body_not_string",
+   "binding": "not_string",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/reboot",
+   "query": null,
+   "door": "POST /api/v1/reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{}",
+   "a_body": 1,
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":1},\"sig\":\"0UO4tgaqKVquJnrRqh8x3_pKsvpM1PxSP8-C1cPe8E2A34MWsKv8NxF4ROYj3v-i8NdFOe0EgFNledfUncBqpg\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a317d",
+   "sig": "0UO4tgaqKVquJnrRqh8x3_pKsvpM1PxSP8-C1cPe8E2A34MWsKv8NxF4ROYj3v-i8NdFOe0EgFNledfUncBqpg",
+   "reason": "malformed",
+   "note": "an a_body present must be a string (shadow.cpp:320-323)"
+  },
+  {
+   "name": "a_body_other_body",
+   "binding": "other_body",
+   "context": "main",
+   "via": "rest",
+   "method": "POST",
+   "path": "/api/v1/reboot",
+   "query": null,
+   "door": "POST /api/v1/reboot",
+   "need": "owner",
+   "key": "owner",
+   "body": "{}",
+   "a_body": "UEG_H3E98gR4Q1PoL2pKU1kxy2Tx9LSlrq_8tyCRiyI",
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"UEG_H3E98gR4Q1PoL2pKU1kxy2Tx9LSlrq_8tyCRiyI\"},\"sig\":\"Z90NJmnte6ADwWNupKSFVmlkj0Gl5FJFGQrFYUsaeLu_FXTvg9CyJrqlBruPDksG1jv0jwzUG6ydWJGXzHsQIQ\"}",
+   "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a225545475f48334539386752345131506f4c32704b55316b7879325478394c536c72715f3874794352697949227d",
+   "sig": "Z90NJmnte6ADwWNupKSFVmlkj0Gl5FJFGQrFYUsaeLu_FXTvg9CyJrqlBruPDksG1jv0jwzUG6ydWJGXzHsQIQ",
+   "reason": "bad_sig",
+   "note": "a_body names another body than the one sent (shadow.cpp:453)"
+  }
+ ],
+ "canonical_serial": [
+  {
+   "input": "gw-gv-2622-0001",
+   "output": "gw-gv-2622-0001"
+  },
+  {
+   "input": "GW-GV-2622-0001",
+   "output": "gw-gv-2622-0001"
+  },
+  {
+   "input": "gv-2622-0001",
+   "output": "gw-gv-2622-0001"
+  },
+  {
+   "input": "GV-2616-0001",
+   "output": "gw-gv-2616-0001"
+  },
+  {
+   "input": "  gw-gv-2622-0001\n",
+   "output": "gw-gv-2622-0001"
+  },
+  {
+   "input": "\tGV-2621-0003 ",
+   "output": "gw-gv-2621-0003"
+  },
+  {
+   "input": "Gw-Gv-2622-0001",
+   "output": "gw-gv-2622-0001"
+  },
+  {
+   "input": "gw-gv-262-0001",
+   "output": ""
+  },
+  {
+   "input": "gw-gv-2622-00011",
+   "output": ""
+  },
+  {
+   "input": "gw-gv-2622_0001",
+   "output": ""
+  },
+  {
+   "input": "gw-gw-gv-2622-0001",
+   "output": ""
+  },
+  {
+   "input": "voice-one",
+   "output": ""
+  },
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "   ",
+   "output": ""
+  },
+  {
+   "input": "gw-gv-ab22-0001",
+   "output": ""
+  },
+  {
+   "input": "gw-gv-\uff12622-0001",
+   "output": ""
+  },
+  {
+   "input": "galvanicvoice-2622-0001",
+   "output": ""
+  }
+ ],
+ "classification": {
+  "sites": 52,
+  "rows": [
+   {
+    "site": 0,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"reboot\"}",
+    "fw_door": "cmd:reboot",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 1,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"check_update\"}",
+    "fw_door": null,
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (crew verb)"
+   },
+   {
+    "site": 2,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"update_boat\",\"plan_id\":\"p-1\",\"target_version\":\"20261120-000000\"}",
+    "fw_door": "cmd:update_boat",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 3,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"copies\":[]}",
+    "fw_door": "cmd:set_channel",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": true,
+    "why": "shadow.cpp:92-123 cmd_door; U-door: signed only under a U-proof for the authority (\u00a73.4)"
+   },
+   {
+    "site": 4,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"set_boat\",\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"boat_name\":\"Andrew\"}",
+    "fw_door": "cmd:set_boat",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 5,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"set_volume\",\"percent\":60,\"announce\":false}",
+    "fw_door": "cmd:set_volume",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (R4, step 5b)"
+   },
+   {
+    "site": 6,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"publish_status\"}",
+    "fw_door": null,
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (crew verb; Q3 relies on it unsigned)"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_change\"}",
+    "fw_door": "cmd:wifi_change",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_forget\"}",
+    "fw_door": "cmd:wifi_forget",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_forget_ssid\"}",
+    "fw_door": "cmd:wifi_forget_ssid",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_switch\"}",
+    "fw_door": "cmd:wifi_switch",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_ap_mode\"}",
+    "fw_door": "cmd:wifi_ap_mode",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_set_order\",\"ssids\":[\"A\",\"B\"]}",
+    "fw_door": "cmd:unlisted",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (a verb A.1 does not list is cmd:unlisted, owner)"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_scan\"}",
+    "fw_door": null,
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (crew verb)"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_list_saved\"}",
+    "fw_door": null,
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (crew verb)"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_ap_password_key\"}",
+    "fw_door": "cmd:wifi_ap_password_key",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (the Voice WiFi password change: the master's key)"
+   },
+   {
+    "site": 7,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+    "payload": "{\"command\":\"wifi_ap_password_change\",\"sealed\":\"AAAA\"}",
+    "fw_door": "cmd:wifi_ap_password_change",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:92-123 cmd_door (the Voice WiFi password change: the sealed request)"
+   },
+   {
+    "site": 8,
+    "transport": "mqtt",
+    "topic": "galvanicvoice/gw-gv-2622-0001/ota/command",
+    "payload": "{\"action\":\"install\"}",
+    "fw_door": "ota/command:install",
+    "fw_need": "anyone",
+    "fw_row_new": true,
+    "signed": false,
+    "udoor": false,
+    "why": "Appendix A.2 ota/command install; Piero's ruling R10 (24 Nov 2026): anyone may trigger the install of a signed bundle; acted on by the network service (Doc 3321 design C3)"
+   },
+   {
+    "site": 9,
+    "transport": "mqtt",
+    "topic": "galvanicvoice/gw-gv-2622-0001/ota/command",
+    "payload": "{\"action\":\"status\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "a read (status)"
+   },
+   {
+    "site": 10,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/config/set",
+    "payload": "{\"anchor_alarm_wind_kn\":25}",
+    "fw_door": "config/set",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:166"
+   },
+   {
+    "site": 11,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/config/set",
+    "payload": "{\"location\":\"bow\"}",
+    "fw_door": "config/set",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:166"
+   },
+   {
+    "site": 12,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/config/set",
+    "payload": "{\"ignore_nmea_source\":{\"op\":\"add\",\"source_address\":35,\"pgn\":null,\"instance\":null}}",
+    "fw_door": "config/set",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:166"
+   },
+   {
+    "site": 13,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/param/set",
+    "payload": "{\"led.full_dark\":true}",
+    "fw_door": "param/set",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:167"
+   },
+   {
+    "site": 14,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/time/set",
+    "payload": "{\"utc\":\"2026-11-20T10:00:00.000Z\",\"source\":\"app\",\"timestamp_ms\":1795168800000}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): time/set"
+   },
+   {
+    "site": 15,
+    "transport": "mqtt",
+    "topic": "gw/v1/gw-gv-2622-0001/alerts/app_ack",
+    "payload": "{\"code\":\"MOB-025\",\"by\":\"Ana\",\"role\":\"owner\",\"uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01\",\"ts\":1795168800000}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): app_ack"
+   },
+   {
+    "site": 16,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/settings/captain/set",
+    "payload": "{\"op\":\"hand\",\"captain_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"captain_name\":\"Ana\",\"by_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01\",\"req_id\":\"r-1\"}",
+    "fw_door": "settings/captain/set",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:168-176"
+   },
+   {
+    "site": 16,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/settings/captain/set",
+    "payload": "{\"op\":\"revoke\",\"by_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01\",\"req_id\":\"r-2\"}",
+    "fw_door": "settings/captain/set",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:168-176"
+   },
+   {
+    "site": 16,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/settings/captain/set",
+    "payload": "{\"op\":\"take\",\"captain_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03\",\"by_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03\",\"req_id\":\"r-3\"}",
+    "fw_door": "settings/captain/set:take",
+    "fw_need": "self",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_mqtt (step 5b R1: take is the taker's own, subject captain_uid)"
+   },
+   {
+    "site": 17,
+    "transport": "mqtt",
+    "topic": "gw/v1/gw-gv-2622-0001/reminder/crew/c-7",
+    "payload": "{\"enabled\":true,\"changed_by\":\"app\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp"
+   },
+   {
+    "site": 18,
+    "transport": "mqtt",
+    "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+    "payload": "{\"type\":\"PAIR\",\"duration_ms\":2000}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:212-219 (only UNPAIR is a door)"
+   },
+   {
+    "site": 18,
+    "transport": "mqtt",
+    "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+    "payload": "{\"type\":\"BUZZ\",\"duration_ms\":2000}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:212-219 (only UNPAIR is a door)"
+   },
+   {
+    "site": 18,
+    "transport": "mqtt",
+    "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+    "payload": "{\"type\":\"ALARM\",\"duration_ms\":2000}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:212-219 (only UNPAIR is a door)"
+   },
+   {
+    "site": 18,
+    "transport": "mqtt",
+    "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+    "payload": "{\"type\":\"BUZZ_ALARM\",\"duration_ms\":2000}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:212-219 (only UNPAIR is a door)"
+   },
+   {
+    "site": 18,
+    "transport": "mqtt",
+    "topic": "gw/v1/bracelet/AA:BB:CC:DD:EE:01/command",
+    "payload": "{\"type\":\"STOP\",\"duration_ms\":2000}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:212-219 (only UNPAIR is a door)"
+   },
+   {
+    "site": 19,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/local/anchor/command",
+    "payload": "{\"action\":\"drop\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): the anchor safety actions"
+   },
+   {
+    "site": 20,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/local/depth_mode",
+    "payload": "{\"enabled\":true}",
+    "fw_door": "local/depth_mode",
+    "fw_need": "captain",
+    "fw_row_new": true,
+    "signed": true,
+    "udoor": false,
+    "why": "14 Nov ruling: depth announcements, captain (\u00a73.4 Rights); Q5 item 8 shadow-only subscription"
+   },
+   {
+    "site": 21,
+    "transport": "mqtt",
+    "topic": "gw/v1/nav/waypoints/cmd",
+    "payload": "{\"op\":\"upsert\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp (crew, A.2)"
+   },
+   {
+    "site": 21,
+    "transport": "mqtt",
+    "topic": "gw/v1/nav/routes/cmd",
+    "payload": "{\"op\":\"upsert\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp (crew, A.2)"
+   },
+   {
+    "site": 22,
+    "transport": "mqtt",
+    "topic": "gw/v1/zonewalk/walk",
+    "payload": "{\"walk\":\"end\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): the zone-walk Last Will"
+   },
+   {
+    "site": 23,
+    "transport": "mqtt",
+    "topic": "gw/v1/gw-gv-2622-0001/telemetry/engine/history/request",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "a read (A.2)"
+   },
+   {
+    "site": 23,
+    "transport": "mqtt",
+    "topic": "gw/v1/gw-gv-2622-0001/logs/tail/request",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "a read (A.2)"
+   },
+   {
+    "site": 23,
+    "transport": "mqtt",
+    "topic": "gw/v1/gw-gv-2622-0001/nmea/inventory/get",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "a read (A.2)"
+   },
+   {
+    "site": 23,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/bracelet/list/request",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "a read (A.2)"
+   },
+   {
+    "site": 23,
+    "transport": "mqtt",
+    "topic": "gw/v1/sync/request_snapshot",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "a read (A.2)"
+   },
+   {
+    "site": 24,
+    "transport": "mqtt",
+    "topic": "gw/v1/config/fleet",
+    "payload": "{\"app_push\":true,\"fleet\":[]}",
+    "fw_door": "config/fleet",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:184-195 (an owner's push, app_push true); fan-out signed per broker toward that broker's Voice (S2.6)"
+   },
+   {
+    "site": 24,
+    "transport": "mqtt",
+    "topic": "gw/v1/config/fleet",
+    "payload": "{\"version\":9,\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"devices\":[{\"device_id\":\"gw-gv-2622-0001\",\"priority\":1}]}",
+    "fw_door": "config/fleet",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_mqtt: an unmarked list is the owner's door too; a door only on an enforced boat (door_only_when_enforced, authz_service.cpp check_mqtt), acted on unsigned elsewhere as before"
+   },
+   {
+    "site": 25,
+    "transport": "mqtt",
+    "topic": "gw/v1/commissioning/buzz",
+    "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:220-227 (not a door)"
+   },
+   {
+    "site": 26,
+    "transport": "mqtt",
+    "topic": "gw/v1/commissioning/assign_crew",
+    "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\",\"crew_name\":\"Ana\",\"crew_id\":\"c-7\"}",
+    "fw_door": "commissioning/assign_crew",
+    "fw_need": "self_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_mqtt (step 5b R2: oneself, or the captain for anyone else)"
+   },
+   {
+    "site": 27,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/c-7/pulse_proposal/confirm",
+    "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+    "fw_door": "crew/pulse_proposal/confirm",
+    "fw_need": "self_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_mqtt (step 5b R2: the crew member's own Confirm)"
+   },
+   {
+    "site": 27,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/c-7/pulse_proposal/decline",
+    "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp (crew)"
+   },
+   {
+    "site": 28,
+    "transport": "mqtt",
+    "topic": "gw/v1/commissioning/release_crew",
+    "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+    "fw_door": "commissioning/release_crew",
+    "fw_need": "self_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_mqtt (step 5b: the holder's own release, or the captain)"
+   },
+   {
+    "site": 29,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/bracelet/register",
+    "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+    "fw_door": "bracelet/register",
+    "fw_need": "captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:177"
+   },
+   {
+    "site": 30,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/bracelet/unregister",
+    "payload": "{\"mac\":\"AA:BB:CC:DD:EE:01\"}",
+    "fw_door": "bracelet/unregister",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:178"
+   },
+   {
+    "site": 31,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/voice/register",
+    "payload": "{\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\"}",
+    "fw_door": "voice/register",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:179-181"
+   },
+   {
+    "site": 32,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/voice/unregister",
+    "payload": "{\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\"}",
+    "fw_door": "voice/unregister",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:179-181"
+   },
+   {
+    "site": 33,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/add",
+    "payload": "{\"name\":\"Ana\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp (crew, A.2)"
+   },
+   {
+    "site": 34,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/remove",
+    "payload": "{\"crew_id\":\"c-7\"}",
+    "fw_door": "crew/remove",
+    "fw_need": "captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:228"
+   },
+   {
+    "site": 35,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/watch_schedule",
+    "payload": "{\"schedule\":[]}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:233-240 (schedule fields: crew)"
+   },
+   {
+    "site": 35,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/watch_schedule",
+    "payload": "{\"watch_stopped\":true}",
+    "fw_door": "crew/watch_schedule:watch_stopped",
+    "fw_need": "captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp:233-240"
+   },
+   {
+    "site": 35,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/watch_schedule",
+    "payload": "{\"generated_blocks\":[],\"start_time\":1795168800000,\"timestamp\":1795168800000}",
+    "fw_door": "crew/watch_schedule:watch_stopped",
+    "fw_need": "captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_mqtt: the app's Stop (generated_blocks empty, watch_schedule_actions.dart stopWatchSchedule) is the captain's door; a door only on an enforced boat (door_only_when_enforced)"
+   },
+   {
+    "site": 35,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/watch_schedule",
+    "payload": "{\"start_time\":1795168800000,\"generated_blocks\":[],\"reassert\":true}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp classify_mqtt: a Voice's re-assertion of a stop (reassert true, crew_mqtt_handler.cpp build_watch_schedule_json) is no door; the app never sends it"
+   },
+   {
+    "site": 36,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/watch_double",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp"
+   },
+   {
+    "site": 36,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/c-7/acknowledge",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp"
+   },
+   {
+    "site": 36,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/presence/0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b03",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp"
+   },
+   {
+    "site": 37,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/merge",
+    "payload": "{\"keep\":\"c-7\",\"drop\":\"c-8\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp (crew, A.2)"
+   },
+   {
+    "site": 38,
+    "transport": "mqtt",
+    "topic": "gw/v1/crew/c-7/photo",
+    "payload": "{\"jpeg_b64\":\"\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door in shadow.cpp (crew, A.2)"
+   },
+   {
+    "site": 39,
+    "transport": "mqtt",
+    "topic": "gw/v1/command/sail_inventory",
+    "payload": "{\"sails\":[],\"presets\":[]}",
+    "fw_door": "command/sail_inventory",
+    "fw_need": "owner",
+    "fw_row_new": true,
+    "signed": true,
+    "udoor": true,
+    "why": "14 Nov ruling: sail inventory, owner (\u00a73.4 Rights); U-door: signed only toward the session host when its own /status says is_master, under a U-proof (\u00a73.4)"
+   },
+   {
+    "site": 39,
+    "transport": "mqtt",
+    "topic": "gw/v1/command/polar_filter",
+    "payload": "{\"enabled\":true}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door (crew, A.2)"
+   },
+   {
+    "site": 39,
+    "transport": "mqtt",
+    "topic": "gw/v1/command/sailing_state",
+    "payload": "{\"state\":\"sailing\"}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door (crew, A.2)"
+   },
+   {
+    "site": 40,
+    "transport": "mqtt",
+    "topic": "gw/v1/command/instrument_forget",
+    "payload": "{\"source_address\":35}",
+    "fw_door": "command/instrument_forget",
+    "fw_need": "owner",
+    "fw_row_new": true,
+    "signed": true,
+    "udoor": false,
+    "why": "14 Nov ruling: forgetting an NMEA instrument, owner only (\u00a73.4)"
+   },
+   {
+    "site": 41,
+    "transport": "mqtt",
+    "topic": "gw/v1/command/motion_exposure_override",
+    "payload": "{\"minutes\":30}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): motion_exposure_override (\u00a73.4)"
+   },
+   {
+    "site": 42,
+    "transport": "mqtt",
+    "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/boat_record/deliver",
+    "payload": null,
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): deliverBoatRecord (bytes verbatim)"
+   },
+   {
+    "site": 43,
+    "transport": "mqtt",
+    "topic": "galvanicvoice/sim/zone/set",
+    "payload": null,
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "A.6: no subscriber"
+   },
+   {
+    "site": 43,
+    "transport": "mqtt",
+    "topic": "galvanicvoice/sim/daylight/set",
+    "payload": null,
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "A.6: no subscriber"
+   },
+   {
+    "site": 44,
+    "transport": "mqtt",
+    "topic": "gw/v1/obs-1/observer/params/request",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door (crew, A.2)"
+   },
+   {
+    "site": 44,
+    "transport": "mqtt",
+    "topic": "gw/v1/obs-1/observer/sighting",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door (crew, A.2)"
+   },
+   {
+    "site": 44,
+    "transport": "mqtt",
+    "topic": "gw/v1/obs-1/observer/heartbeat",
+    "payload": "{}",
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "not a door (crew, A.2)"
+   },
+   {
+    "site": 45,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/maintenance/items",
+    "payload": null,
+    "fw_door": "POST /api/v1/maintenance/items",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (R3, step 5b)"
+   },
+   {
+    "site": 45,
+    "transport": "rest",
+    "method": "PUT",
+    "path": "/api/v1/maintenance/items/42",
+    "payload": null,
+    "fw_door": "PUT /api/v1/maintenance/items/{id}",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (R3, step 5b)"
+   },
+   {
+    "site": 45,
+    "transport": "rest",
+    "method": "DELETE",
+    "path": "/api/v1/maintenance/items/42",
+    "payload": null,
+    "fw_door": "DELETE /api/v1/maintenance/items/{id}",
+    "fw_need": "owner_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (R3, step 5b)"
+   },
+   {
+    "site": 45,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/maintenance/events",
+    "payload": null,
+    "fw_door": "POST /api/v1/maintenance/events",
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (R3, step 5b)"
+   },
+   {
+    "site": 45,
+    "transport": "rest",
+    "method": "PUT",
+    "path": "/api/v1/maintenance/events/9",
+    "payload": null,
+    "fw_door": "PUT /api/v1/maintenance/events/{id}",
+    "fw_need": "self_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (R3, step 5b)"
+   },
+   {
+    "site": 45,
+    "transport": "rest",
+    "method": "DELETE",
+    "path": "/api/v1/maintenance/events/9",
+    "payload": null,
+    "fw_door": "DELETE /api/v1/maintenance/events/{id}",
+    "fw_need": "self_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (R3, step 5b)"
+   },
+   {
+    "site": 46,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/time/phone_zone",
+    "payload": null,
+    "fw_door": "POST /api/v1/time/phone_zone",
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:263"
+   },
+   {
+    "site": 47,
+    "transport": "rest",
+    "method": "PUT",
+    "path": "/api/v1/anchor-sessions/12/fuel",
+    "payload": null,
+    "fw_door": "PUT /api/v1/anchor-sessions/{id}/fuel",
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:275-278"
+   },
+   {
+    "site": 48,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/log-notes",
+    "payload": null,
+    "fw_door": "POST /api/v1/log-notes",
+    "fw_need": "crew",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp:270"
+   },
+   {
+    "site": 48,
+    "transport": "rest",
+    "method": "PUT",
+    "path": "/api/v1/log-notes/7",
+    "payload": null,
+    "fw_door": "PUT /api/v1/log-notes/{id}",
+    "fw_need": "self_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (step 5b: the author's author_pub, or the captain)"
+   },
+   {
+    "site": 48,
+    "transport": "rest",
+    "method": "DELETE",
+    "path": "/api/v1/log-notes/7",
+    "payload": null,
+    "fw_door": "DELETE /api/v1/log-notes/{id}",
+    "fw_need": "self_or_captain",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest (step 5b: the author's author_pub, or the captain)"
+   },
+   {
+    "site": 49,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/ota/install",
+    "payload": null,
+    "fw_door": "POST /api/v1/ota/install",
+    "fw_need": "anyone",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest; Piero's ruling R10 (24 Nov 2026): anyone may install a signed bundle, on REST as on /cmd, ota/command and the relay poll; never refused, no signature needed"
+   },
+   {
+    "site": 49,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/ota/install-channel",
+    "payload": null,
+    "fw_door": "POST /api/v1/ota/install-channel",
+    "fw_need": "anyone",
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest; Piero's ruling R10 (24 Nov 2026): anyone may install a signed bundle, on REST as on /cmd, ota/command and the relay poll; never refused, no signature needed"
+   },
+   {
+    "site": 49,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/reboot",
+    "payload": null,
+    "fw_door": "POST /api/v1/reboot",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest; no app call site, the Updater signs it"
+   },
+   {
+    "site": 49,
+    "transport": "rest",
+    "method": "POST",
+    "path": "/api/v1/wifi",
+    "payload": null,
+    "fw_door": "POST /api/v1/wifi",
+    "fw_need": "owner",
+    "fw_row_new": false,
+    "signed": true,
+    "udoor": false,
+    "why": "shadow.cpp classify_rest; no app call site, the Updater signs it"
+   },
+   {
+    "site": 50,
+    "transport": "ble",
+    "topic": "owner_id characteristic",
+    "payload": null,
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): Bluetooth"
+   },
+   {
+    "site": 51,
+    "transport": "ble",
+    "topic": "ssid/psk/ap_password, claim, session_key, certificate characteristics",
+    "payload": null,
+    "fw_door": null,
+    "fw_need": null,
+    "fw_row_new": false,
+    "signed": false,
+    "udoor": false,
+    "why": "never signed at step 5 (S2.6): Bluetooth"
+   }
+  ]
+ },
+ "path_rule": [
+  {
+   "path": "/api/v1/maintenance/items",
+   "signed": true,
+   "why": "unreserved bytes and '/'"
+  },
+  {
+   "path": "/api/v1/maintenance/items/42",
+   "signed": true,
+   "why": "a numeric id"
+  },
+  {
+   "path": "/api/v1/anchor-sessions/0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b01/fuel",
+   "signed": true,
+   "why": "a UUID id"
+  },
+  {
+   "path": "/api/v1/a.b_c~d-e",
+   "signed": true,
+   "why": "'.', '_', '~' and '-' are unreserved"
+  },
+  {
+   "path": "/api/v1/log-notes/7%20",
+   "signed": false,
+   "why": "'%' is outside the set"
+  },
+  {
+   "path": "/api/v1/log-notes/a:b",
+   "signed": false,
+   "why": "':' is outside the set"
+  },
+  {
+   "path": "/api/v1/log-notes/a b",
+   "signed": false,
+   "why": "a space is outside the set"
+  },
+  {
+   "path": "/api/v1/log-notes/caf\u00e9",
+   "signed": false,
+   "why": "a non-ASCII byte is outside the set"
+  },
+  {
+   "path": "/api/v1/log-notes/a+b",
+   "signed": false,
+   "why": "'+' is outside the set"
+  },
+  {
+   "path": "/api/v1/log-notes/a;b",
+   "signed": false,
+   "why": "';' is outside the set"
+  }
+ ],
+ "key_label": [
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "SM-S948B",
+   "max_bytes": 64,
+   "label": "Galvanic Sailing SM-S948B"
+  },
+  {
+   "app_name": "Galvanic Updater",
+   "device_model": "SM-S948B",
+   "max_bytes": 64,
+   "label": "Galvanic Updater SM-S948B"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "Pixel \"8\" \\Pro",
+   "max_bytes": 64,
+   "label": "Galvanic Sailing Pixel 8 Pro"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "Pixel\t8\nPro\u0000\u001f\u007f",
+   "max_bytes": 64,
+   "label": "Galvanic Sailing Pixel8Pro"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model_utf16": [
+    80,
+    105,
+    120,
+    55296,
+    101,
+    108
+   ],
+   "max_bytes": 64,
+   "label": "Galvanic Sailing Pixel"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model_utf16": [
+    80,
+    105,
+    120,
+    56320,
+    101,
+    108
+   ],
+   "max_bytes": 64,
+   "label": "Galvanic Sailing Pixel"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "",
+   "max_bytes": 64,
+   "label": "Galvanic Sailing"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "\"\\\u0000",
+   "max_bytes": 64,
+   "label": "Galvanic Sailing"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "  SM-S948B  ",
+   "max_bytes": 64,
+   "label": "Galvanic Sailing   SM-S948B"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "iPhone \ud83d\ude00",
+   "max_bytes": 64,
+   "label": "Galvanic Sailing iPhone \ud83d\ude00"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "Caf\u00e9 \u00dcn\u00efcode",
+   "max_bytes": 21,
+   "label": "Galvanic Sailing Caf"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "Caf\u00e9 \u00dcn\u00efcode",
+   "max_bytes": 32,
+   "label": "Galvanic Sailing Caf\u00e9 \u00dcn\u00efcode"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "Caf\u00e9 \u00dcn\u00efcode",
+   "max_bytes": 31,
+   "label": "Galvanic Sailing Caf\u00e9 \u00dcn\u00efcod"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "iPhone\ud83d\ude00",
+   "max_bytes": 25,
+   "label": "Galvanic Sailing iPhone"
+  },
+  {
+   "app_name": "Galvanic Sailing",
+   "device_model": "SM-S948B",
+   "max_bytes": 16,
+   "label": "Galvanic Sailing"
+  }
+ ],
+ "set_channel_copies": {
+  "authority": "gw-gv-2622-0001",
+  "copy_target_context": "voice2",
+  "outer": {
+   "name": "set_channel_outer_signed",
+   "context": "main",
+   "via": "lan",
+   "topic": "gw/v1/galvanicvoice/gw-gv-2622-0001/cmd",
+   "door": "cmd:set_channel",
+   "need": "owner",
+   "key": "owner",
+   "body": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"copies\":[{\"device_id\":\"gw-gv-2622-0002\",\"payload\":{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"Cpq0wEJYQ3FkcAJVkjHwQf-B0M4AtT_X9MuaBUjeUn0_c1MZv6puw-GnYB70gOf5Ge0v-b4EKmJOONpoZgTt4A\"}}]}",
+   "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"copies\":[{\"device_id\":\"gw-gv-2622-0002\",\"payload\":{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"Cpq0wEJYQ3FkcAJVkjHwQf-B0M4AtT_X9MuaBUjeUn0_c1MZv6puw-GnYB70gOf5Ge0v-b4EKmJOONpoZgTt4A\"}}],\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\"},\"sig\":\"KRjVvfCTATAb-NNRlkuMCEniduLJyebqP59Y41Jd5CUPDKuo1Y0FM8djFmGMnm3xD9rAjJYYNTihLG2jIdt91w\"}",
+   "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030312f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c22636f70696573223a5b7b226465766963655f6964223a2267772d67762d323632322d30303032222c227061796c6f6164223a7b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d2c22736967223a224370713077454a595133466b63414a566b6a487751662d42304d344174545f58394d756142556a65556e305f63314d5a76367075772d476e59423730674f6635476530762d6234454b6d4a4f4f4e706f5a6754743441227d7d5d2c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130227d",
+   "sig": "KRjVvfCTATAb-NNRlkuMCEniduLJyebqP59Y41Jd5CUPDKuo1Y0FM8djFmGMnm3xD9rAjJYYNTihLG2jIdt91w",
+   "reason": "none",
+   "note": "the outer command signed toward the authority, carrying a signed copy"
+  },
+  "copies": [
+   {
+    "name": "unsigned_copy",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\"}",
+    "admitted": true,
+    "why": "today's shape, unchanged",
+    "copy_topic": null,
+    "message_hex": null,
+    "sig": null
+   },
+   {
+    "name": "signed_copy",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"Cpq0wEJYQ3FkcAJVkjHwQf-B0M4AtT_X9MuaBUjeUn0_c1MZv6puw-GnYB70gOf5Ge0v-b4EKmJOONpoZgTt4A\"}",
+    "admitted": true,
+    "why": "the five members, sig last, a_target the copy's device_id",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "Cpq0wEJYQ3FkcAJVkjHwQf-B0M4AtT_X9MuaBUjeUn0_c1MZv6puw-GnYB70gOf5Ge0v-b4EKmJOONpoZgTt4A"
+   },
+   {
+    "name": "extra_gw_auth_member",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\",\"a_body\":\"x\"},\"sig\":\"WxYq2k8mbJynV838cHQ14gSBhy2gPwhi3tOMrqL22oGGSxFbgeWDqaRgIJrXHUsjn5SCGNC7Jfvmihz_8TKz_g\"}",
+    "admitted": false,
+    "why": "gw_auth holds a sixth member",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565222c22615f626f6479223a2278227d",
+    "sig": "WxYq2k8mbJynV838cHQ14gSBhy2gPwhi3tOMrqL22oGGSxFbgeWDqaRgIJrXHUsjn5SCGNC7Jfvmihz_8TKz_g"
+   },
+   {
+    "name": "foreign_a_target",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0003\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"0mZzToo3O74yQIZ7v38U57W5wazECBpWtx4FU-pcZWGhf_rVol67YHwlXdNiYWTpxJ6Am3kfiAPefhBwztdJWA\"}",
+    "admitted": false,
+    "why": "a_target names another Voice",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303033222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "0mZzToo3O74yQIZ7v38U57W5wazECBpWtx4FU-pcZWGhf_rVol67YHwlXdNiYWTpxJ6Am3kfiAPefhBwztdJWA"
+   },
+   {
+    "name": "non_uuid_a_epoch",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"epoch-1\"},\"sig\":\"JU4wB7gpjz8luz7Ryy4LzwJtp4m3OEtmBDiauEueh4qzu0_hqZ6ugbQQX6XjoNuSSpINFVnnfAuNgJ7-HSLHlQ\"}",
+    "admitted": false,
+    "why": "a_epoch is not in UUID form",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2265706f63682d31227d",
+    "sig": "JU4wB7gpjz8luz7Ryy4LzwJtp4m3OEtmBDiauEueh4qzu0_hqZ6ugbQQX6XjoNuSSpINFVnnfAuNgJ7-HSLHlQ"
+   },
+   {
+    "name": "sig_not_last",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"Cpq0wEJYQ3FkcAJVkjHwQf-B0M4AtT_X9MuaBUjeUn0_c1MZv6puw-GnYB70gOf5Ge0v-b4EKmJOONpoZgTt4A\",\"x\":1}",
+    "admitted": false,
+    "why": "a member follows sig",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "Cpq0wEJYQ3FkcAJVkjHwQf-B0M4AtT_X9MuaBUjeUn0_c1MZv6puw-GnYB70gOf5Ge0v-b4EKmJOONpoZgTt4A"
+   },
+   {
+    "name": "a_target_not_voice_serial_form",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"GW-GV-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"lLJodfC_kOGxKBDGZg5_Xd0NAJVT0whrbbYWYObWJO1v0GQRiHjR-ck1q_KNCWlwZebbAO4oYhnrVf7ybgghyw\"}",
+    "admitted": false,
+    "why": "a_target must pass is_voice_serial as sent",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2247572d47562d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "lLJodfC_kOGxKBDGZg5_Xd0NAJVT0whrbbYWYObWJO1v0GQRiHjR-ck1q_KNCWlwZebbAO4oYhnrVf7ybgghyw"
+   },
+   {
+    "name": "non_uuid_a_boat",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"Boat-Alpha\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"wrWjpU0Aw2uz_JdXyvV1o7ZmXM3H8GLorX_SWcvEBykgv5XFC-nWr_pIMbLraQKS9vqkT7xabjlzqy43U8yT-w\"}",
+    "admitted": false,
+    "why": "a_boat is not in UUID form",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a22426f61742d416c706861222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "wrWjpU0Aw2uz_JdXyvV1o7ZmXM3H8GLorX_SWcvEBykgv5XFC-nWr_pIMbLraQKS9vqkT7xabjlzqy43U8yT-w"
+   },
+   {
+    "name": "a_ctr_zero",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":0,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"02GQuD1nRVZ6EpD8NHZKUXHPZgBYNXoh9uc_BBbY3sRqIe0oMQc4c8lGKMxIkXiL-SGWzMLvrvCahywwqcMXcg\"}",
+    "admitted": false,
+    "why": "a_ctr below the S2.5 range",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a302c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "02GQuD1nRVZ6EpD8NHZKUXHPZgBYNXoh9uc_BBbY3sRqIe0oMQc4c8lGKMxIkXiL-SGWzMLvrvCahywwqcMXcg"
+   },
+   {
+    "name": "a_ctr_above_2p53",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":9007199254740992,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"bWEuV48BvKMEArmlk1-Q25-DAB66_qZsaeOtu29NHnLM_USOlirK4Rn2gDqUPg4fOY6M5GqmGFBN_JFFhU691g\"}",
+    "admitted": false,
+    "why": "a_ctr above the S2.5 range",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a393030373139393235343734303939322c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "bWEuV48BvKMEArmlk1-Q25-DAB66_qZsaeOtu29NHnLM_USOlirK4Rn2gDqUPg4fOY6M5GqmGFBN_JFFhU691g"
+   },
+   {
+    "name": "a_kid_not_43",
+    "device_id": "gw-gv-2622-0002",
+    "payload": "{\"command\":\"set_channel\",\"channel\":\"dev\",\"request_id\":\"9f0c8b7a-6d5e-4f3a-8b2c-1d0e9f8a7b6c\",\"gw_auth\":{\"a_target\":\"gw-gv-2622-0002\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"short-kid\",\"a_ctr\":8,\"a_epoch\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5e\"},\"sig\":\"9GD8JEbwNSCb4ebd7QdyZeRe891xpSXi6UH_VxLxO_oHQvYJKacfMC9MWDhnFFgTOemwCrbIO0-he6ktx7Ohiw\"}",
+    "admitted": false,
+    "why": "a_kid is not 43 base64url characters",
+    "copy_topic": "gw/v1/galvanicvoice/gw-gv-2622-0002/cmd",
+    "message_hex": "47572d5349474e45442d57524954452d76310067772f76312f67616c76616e6963766f6963652f67772d67762d323632322d303030322f636d64007b22636f6d6d616e64223a227365745f6368616e6e656c222c226368616e6e656c223a22646576222c22726571756573745f6964223a2239663063386237612d366435652d346633612d386232632d316430653966386137623663222c2267775f61757468223a7b22615f746172676574223a2267772d67762d323632322d30303032222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a2273686f72742d6b6964222c22615f637472223a382c22615f65706f6368223a2261316232633364342d653566362d346137622d386339642d306531663261336234633565227d",
+    "sig": "9GD8JEbwNSCb4ebd7QdyZeRe891xpSXi6UH_VxLxO_oHQvYJKacfMC9MWDhnFFgTOemwCrbIO0-he6ktx7Ohiw"
+   }
+  ]
+ },
+ "registration_refusal": [
+  {
+   "reason": "bad_pub",
+   "action": "rotate",
+   "source": "functions/src/records/personKeys.ts:38-40"
+  },
+  {
+   "reason": "bad_pop",
+   "action": "rotate",
+   "source": "functions/src/records/personKeys.ts:50-54"
+  },
+  {
+   "reason": "kid_taken",
+   "action": "rotate",
+   "source": "functions/src/records/personKeys.ts:62-64"
+  },
+  {
+   "reason": "kid_removed",
+   "action": "rotate",
+   "source": "functions/src/records/personKeys.ts:66-68"
+  },
+  {
+   "reason": "label_too_long",
+   "action": "label_fallback",
+   "source": "functions/src/records/canonical.ts:82"
+  },
+  {
+   "reason": "label_forbidden_char",
+   "action": "label_fallback",
+   "source": "functions/src/records/canonical.ts:80"
+  },
+  {
+   "reason": "label_bound_not_configured",
+   "action": "keep_and_retry",
+   "source": "functions/src/records/canonical.ts:81"
+  },
+  {
+   "reason": "label_not_string",
+   "action": "keep_and_retry",
+   "source": "functions/src/records/canonical.ts:74 (anything else)"
+  },
+  {
+   "reason": "label_empty",
+   "action": "keep_and_retry",
+   "source": "functions/src/records/canonical.ts:75 (anything else)"
+  },
+  {
+   "reason": "label_not_well_formed",
+   "action": "keep_and_retry",
+   "source": "functions/src/records/canonical.ts:77 (anything else)"
+  },
+  {
+   "reason": "unreachable",
+   "action": "keep_and_retry",
+   "source": "no answer from the cloud (Q6)"
+  },
+  {
+   "reason": "some_future_reason",
+   "action": "keep_and_retry",
+   "source": "anything else (Q6)"
+  }
+ ],
+ "field_updater": {
+  "commit": "1aadefae1",
+  "layout": "galvanic_updater/lib/signed_write.dart:63-85 at 1aadefae1",
+  "hook": {
+   "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYP7UuiVanTHJYet0xjVtaMBJuJI7Yfps5mliLmDyn7Z5A_4QCLi8maQa6elWKLxk8vGyDC1-n1F3o8KU1EYimQ",
+   "msg": "R1ctU0lHTkVELVdSSVRFLXYxAFBPU1QgL2FwaS92MS9vdGEvaW5zdGFsbC1jaGFubmVsAHsiZ3dfYXV0aCI6eyJhX3RhcmdldCI6Imd3LWd2LTI2MjItMDAwMSIsImFfYm9hdCI6IjdiMGUyYTRjLTFkM2YtNGE1Yi05YzhkLTBlMWYyYTNiNGM1ZCIsImFfa2lkIjoiV25wNHpLU2c5Q0RadkdLN1pwdzhKMW5qbjNJOU91RU55LUR3Z1ZvSDdOUSIsImFfY3RyIjo3LCJhX2Vwb2NoIjoiMGYxZTJkM2MtNGI1YS00OTY4LTg3NzYtNjU1NDQzMzIyMTEwIiwiYV9ib2R5IjoiZGl4eXJfLWprUk01azJoRXFqd0RSRVl5VW1DYjVzR0RyRFpXZm9rQm93ayJ9",
+   "sig": "Fo2qnEzkfHrnmibS_c_XJdLrZwZ0zJovrJ1Hu9VDSYwfztoE8YFyjyEqyoJgZqkFsjE3nFf6WjvpFUQdBSwKQg",
+   "reproduced": true,
+   "header": "{\"gw_auth\":{\"a_target\":\"gw-gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"dixyr_-jkRM5k2hEqjwDREYyUmCb5sGDrDZWfokBowk\"},\"sig\":\"Fo2qnEzkfHrnmibS_c_XJdLrZwZ0zJovrJ1Hu9VDSYwfztoE8YFyjyEqyoJgZqkFsjE3nFf6WjvpFUQdBSwKQg\"}",
+   "reason": "none"
+  },
+  "built_by": "the hook takes no inputs (widget_test.dart:43-67 at 1aadefae1), so the four doors are built with the layout proven byte-equal to the hook's output above",
+  "context": "upper_boat",
+  "cases": [
+   {
+    "name": "reboot",
+    "context": "upper_boat",
+    "via": "rest",
+    "method": "POST",
+    "path": "/api/v1/reboot",
+    "query": null,
+    "door": "POST /api/v1/reboot",
+    "need": "owner",
+    "key": "owner",
+    "body": "{}",
+    "a_body": "RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o",
+    "header": "{\"gw_auth\":{\"a_target\":\"gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":7,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o\"},\"sig\":\"6Z0jk9BOm7DK417HMZm07mgO9WqS59DKWaHHTGpWAlY_PeneHPVE-lmHydbmtULIsFcwAS6I75mc6fT_e_vBJQ\"}",
+    "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f7265626f6f74007b2267775f61757468223a7b22615f746172676574223a2267762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a372c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2252424e766f31577a5a346f5252713057392d686b6e7054375438496635333644454d4267396879715f346f227d",
+    "sig": "6Z0jk9BOm7DK417HMZm07mgO9WqS59DKWaHHTGpWAlY_PeneHPVE-lmHydbmtULIsFcwAS6I75mc6fT_e_vBJQ",
+    "reason": "none",
+    "reason_4a": "target",
+    "note": "a_target 'gv-' and a lowercase a_boat against an uppercase-UUID record; main.dart:490"
+   },
+   {
+    "name": "install_channel",
+    "context": "upper_boat",
+    "via": "rest",
+    "method": "POST",
+    "path": "/api/v1/ota/install-channel",
+    "query": null,
+    "door": "POST /api/v1/ota/install-channel",
+    "need": "anyone",
+    "key": "owner",
+    "body": "{\"channel\":\"dev\"}",
+    "a_body": "dixyr_-jkRM5k2hEqjwDREYyUmCb5sGDrDZWfokBowk",
+    "header": "{\"gw_auth\":{\"a_target\":\"gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":8,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"dixyr_-jkRM5k2hEqjwDREYyUmCb5sGDrDZWfokBowk\"},\"sig\":\"oPFS957ssr8yu4IDbGbnFiyBHTdACA-b0Tkdot5nl2oMuzca5nEXqoa0r0wkA5GEmTRVSTz7FUMyUP0_1YmTRQ\"}",
+    "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f6f74612f696e7374616c6c2d6368616e6e656c007b2267775f61757468223a7b22615f746172676574223a2267762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a382c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a2264697879725f2d6a6b524d356b326845716a774452455979556d43623573474472445a57666f6b426f776b227d",
+    "sig": "oPFS957ssr8yu4IDbGbnFiyBHTdACA-b0Tkdot5nl2oMuzca5nEXqoa0r0wkA5GEmTRVSTz7FUMyUP0_1YmTRQ",
+    "reason": "none",
+    "reason_4a": "target",
+    "note": "a_target 'gv-' and a lowercase a_boat against an uppercase-UUID record; main.dart:485"
+   },
+   {
+    "name": "ota_install",
+    "context": "upper_boat",
+    "via": "rest",
+    "method": "POST",
+    "path": "/api/v1/ota/install",
+    "query": null,
+    "door": "POST /api/v1/ota/install",
+    "need": "anyone",
+    "key": "owner",
+    "body": "{\"url\":\"http://192.0.2.10:8765/galvanicvoice.raucb\"}",
+    "a_body": "YsCGmyjEOwGBvXe5z5Cc2YkNHL5sFR49bPj-Bki44nI",
+    "header": "{\"gw_auth\":{\"a_target\":\"gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":9,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"YsCGmyjEOwGBvXe5z5Cc2YkNHL5sFR49bPj-Bki44nI\"},\"sig\":\"X_Ggq6J4tXVrh0psbmAGE1KGgofTFcUk6zOrtFsKG00JVuGFaU88hcTv_yOUNLzy1jUIkz7t7amqfvhP8J5EBg\"}",
+    "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f6f74612f696e7374616c6c007b2267775f61757468223a7b22615f746172676574223a2267762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a392c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a22597343476d796a454f774742765865357a35436332596b4e484c35734652343962506a2d426b6934346e49227d",
+    "sig": "X_Ggq6J4tXVrh0psbmAGE1KGgofTFcUk6zOrtFsKG00JVuGFaU88hcTv_yOUNLzy1jUIkz7t7amqfvhP8J5EBg",
+    "reason": "none",
+    "reason_4a": "target",
+    "note": "a_target 'gv-' and a lowercase a_boat against an uppercase-UUID record; main.dart:565, :568; port main.dart:48; 192.0.2.10 is TEST-NET-1"
+   },
+   {
+    "name": "wifi",
+    "context": "upper_boat",
+    "via": "rest",
+    "method": "POST",
+    "path": "/api/v1/wifi",
+    "query": null,
+    "door": "POST /api/v1/wifi",
+    "need": "owner",
+    "key": "owner",
+    "body": "{\"ssid\":\"TestNet\",\"password\":\"test-only-password\"}",
+    "a_body": "7RVpk59aJLWszwJP2HnhisziVf4_jjOxNnipI-nhwX0",
+    "header": "{\"gw_auth\":{\"a_target\":\"gv-2622-0001\",\"a_boat\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"a_kid\":\"Wnp4zKSg9CDZvGK7Zpw8J1njn3I9OuENy-DwgVoH7NQ\",\"a_ctr\":10,\"a_epoch\":\"0f1e2d3c-4b5a-4968-8776-655443322110\",\"a_body\":\"7RVpk59aJLWszwJP2HnhisziVf4_jjOxNnipI-nhwX0\"},\"sig\":\"0EJKCb31fGgkoXwP2WPNrA1c2GBT7QTMr9ETLBTB2nEEjPAnL6l_ze0-RlP1QJ0BjZTRZYumTKfh3MHEHRkgVg\"}",
+    "message_hex": "47572d5349474e45442d57524954452d763100504f5354202f6170692f76312f77696669007b2267775f61757468223a7b22615f746172676574223a2267762d323632322d30303031222c22615f626f6174223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c22615f6b6964223a22576e70347a4b53673943445a76474b375a7077384a316e6a6e3349394f75454e792d447767566f48374e51222c22615f637472223a31302c22615f65706f6368223a2230663165326433632d346235612d343936382d383737362d363535343433333232313130222c22615f626f6479223a22375256706b3539614a4c57737a774a5032486e6869737a695666345f6a6a4f784e6e6970492d6e68775830227d",
+    "sig": "0EJKCb31fGgkoXwP2WPNrA1c2GBT7QTMr9ETLBTB2nEEjPAnL6l_ze0-RlP1QJ0BjZTRZYumTKfh3MHEHRkgVg",
+    "reason": "none",
+    "reason_4a": "target",
+    "note": "a_target 'gv-' and a lowercase a_boat against an uppercase-UUID record; main.dart:526-529, test values only"
+   }
+  ]
+ },
+ "person_key_attestation": {
+  "domain_hex": "47572d504552534f4e2d4b4559532d763100",
+  "issuer": {
+   "name": "record_issuer",
+   "d_hex": "f82fd02dc77648a23d66abe51b10ac6d94e946744a1b2a448ed893a80d0c58f9",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAER4P06pp7EVwAK7KSz-xZBYBJyAPVveJUIY4rITPQnyabMGF2kAaJEHoqMN-wKl0apm3LJH0hCM_ZtaqVctyVmw",
+   "kid": "UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms"
+  },
+  "old_issuer": {
+   "name": "old_record_issuer",
+   "d_hex": "f8c38a749b760707827521abde9400734cc2c192f3140461a4f8d79facff21ec",
+   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2mHk3OqZfDsFM2Kce_LWr4hQSp5iOnkTryfx0IgBKZ5BJkI81TrsL0xo7IMUCsTyqsY6qqiF96tNTzPyKGvPhg",
+   "kid": "tMB6zOTjZMN1FVBoH9hhW1phwjekSzf_4jHNyYjFCIM"
+  },
+  "extra_keys": [
+   {
+    "name": "captain_member_2",
+    "d_hex": "e0ef3742a8e4ce05d7a25073d6d53d3190b6995ca7238ba052e27eff57335cdf",
+    "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEC2avibvTBBpGa--Wp2f6eaTYHwNw6nqOLLQ-VzoW6d-bCf23cPC6hMK8SC-mOg_QdeO22A59Sn-pCR_jPOrq7Q",
+    "kid": "YwWow3PCuwLYENQhjOLSOaZQt6e5ZO-235JO9-Y97Mo",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04"
+   }
+  ],
+  "cases": [
+   {
+    "name": "one_handset",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [
+     "captain_member"
+    ],
+    "att_seq": 1,
+    "signed_by": "record_issuer",
+    "signed_domain": "47572d504552534f4e2d4b4559532d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[{\"kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5DvP3OKd86vC4VoxuqoiCpE5z8UiolblcxDrPbLdAssb3o5tKoRgbXBt84rhlo9x-FjxIjbatfeIfxggcrMmOQ\"}],\"att_seq\":1,\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\",\"sig\":\"F0QExjds_eQG1sCcoyLMZoek1EXfhu-ajCtwqK8rJiSr1lai9DSMs-BR9FLmcKOwxrkDfki1r2TUyeaUMrjD-A\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b7b226b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a3044415163445167414535447650334f4b643836764334566f7875716f69437045357a3855696f6c626c6378447250624c6441737362336f35744b6f526762584274383472686c6f39782d466a78496a6261746665496678676763724d6d4f51227d5d2c226174745f736571223a312c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d7322",
+    "sig": "F0QExjds_eQG1sCcoyLMZoek1EXfhu-ajCtwqK8rJiSr1lai9DSMs-BR9FLmcKOwxrkDfki1r2TUyeaUMrjD-A",
+    "reason": "ok",
+    "note": "the captain's first handset"
+   },
+   {
+    "name": "two_handsets",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [
+     "captain_member",
+     "captain_member_2"
+    ],
+    "att_seq": 2,
+    "signed_by": "record_issuer",
+    "signed_domain": "47572d504552534f4e2d4b4559532d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[{\"kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5DvP3OKd86vC4VoxuqoiCpE5z8UiolblcxDrPbLdAssb3o5tKoRgbXBt84rhlo9x-FjxIjbatfeIfxggcrMmOQ\"},{\"kid\":\"YwWow3PCuwLYENQhjOLSOaZQt6e5ZO-235JO9-Y97Mo\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEC2avibvTBBpGa--Wp2f6eaTYHwNw6nqOLLQ-VzoW6d-bCf23cPC6hMK8SC-mOg_QdeO22A59Sn-pCR_jPOrq7Q\"}],\"att_seq\":2,\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\",\"sig\":\"9LrbMHpZCYj3j3JMyPF8DLoqjw5tNcA5CFtuVLQ-v50jwQ0v_-Qrw0NRsNaRj5HHXkVO7GUNkTwt0YO3-b9eow\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b7b226b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a3044415163445167414535447650334f4b643836764334566f7875716f69437045357a3855696f6c626c6378447250624c6441737362336f35744b6f526762584274383472686c6f39782d466a78496a6261746665496678676763724d6d4f51227d2c7b226b6964223a225977576f7733504375774c59454e51686a4f4c534f615a51743665355a4f2d3233354a4f392d5939374d6f222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a30444151634451674145433261766962765442427047612d2d57703266366561545948774e77366e714f4c4c512d567a6f5736642d624366323363504336684d4b3853432d6d4f675f5164654f3232413539536e2d7043525f6a504f72713751227d5d2c226174745f736571223a322c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d7322",
+    "sig": "9LrbMHpZCYj3j3JMyPF8DLoqjw5tNcA5CFtuVLQ-v50jwQ0v_-Qrw0NRsNaRj5HHXkVO7GUNkTwt0YO3-b9eow",
+    "reason": "ok",
+    "note": "a second handset of the same account: one attestation lists both keys"
+   },
+   {
+    "name": "first_handset_removed",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [
+     "captain_member_2"
+    ],
+    "att_seq": 3,
+    "signed_by": "record_issuer",
+    "signed_domain": "47572d504552534f4e2d4b4559532d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[{\"kid\":\"YwWow3PCuwLYENQhjOLSOaZQt6e5ZO-235JO9-Y97Mo\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEC2avibvTBBpGa--Wp2f6eaTYHwNw6nqOLLQ-VzoW6d-bCf23cPC6hMK8SC-mOg_QdeO22A59Sn-pCR_jPOrq7Q\"}],\"att_seq\":3,\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\",\"sig\":\"8MupkyMLmQpECqA9NgBLswfxPGkKohZg0ynuMdmSMY7aXCk9m8ZamLecDUmOYIwTZcM9JrdKaiqbrEZJ-2ksnw\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b7b226b6964223a225977576f7733504375774c59454e51686a4f4c534f615a51743665355a4f2d3233354a4f392d5939374d6f222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a30444151634451674145433261766962765442427047612d2d57703266366561545948774e77366e714f4c4c512d567a6f5736642d624366323363504336684d4b3853432d6d4f675f5164654f3232413539536e2d7043525f6a504f72713751227d5d2c226174745f736571223a332c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d7322",
+    "sig": "8MupkyMLmQpECqA9NgBLswfxPGkKohZg0ynuMdmSMY7aXCk9m8ZamLecDUmOYIwTZcM9JrdKaiqbrEZJ-2ksnw",
+    "reason": "ok",
+    "note": "the first key removed: att_seq 3 > 2 revokes captain_member wherever it arrives"
+   },
+   {
+    "name": "no_keys",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [],
+    "att_seq": 4,
+    "signed_by": "record_issuer",
+    "signed_domain": "47572d504552534f4e2d4b4559532d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[],\"att_seq\":4,\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\",\"sig\":\"x78JeUhsRrwE_brjjjjBs_BDICHlKJTukRHH0m-IzD2YoPbI8pp2AXcRCUn7xIt6poRAXjom8DzOkMK_YPi2LQ\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b5d2c226174745f736571223a342c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d7322",
+    "sig": "x78JeUhsRrwE_brjjjjBs_BDICHlKJTukRHH0m-IzD2YoPbI8pp2AXcRCUn7xIt6poRAXjom8DzOkMK_YPi2LQ",
+    "reason": "ok",
+    "note": "every key removed: the attestation lists none"
+   },
+   {
+    "name": "bad_sig",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [
+     "captain_member"
+    ],
+    "att_seq": 1,
+    "signed_by": "record_issuer",
+    "signed_domain": "47572d504552534f4e2d4b4559532d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[{\"kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5DvP3OKd86vC4VoxuqoiCpE5z8UiolblcxDrPbLdAssb3o5tKoRgbXBt84rhlo9x-FjxIjbatfeIfxggcrMmOQ\"}],\"att_seq\":1,\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\",\"sig\":\"qjIJ209xd5qXdKVssQtUxywzkW-9FOsChWonaL2U1wGnTbyjP7sssWswR49Q89CX6M6iT5AWUSkGiKtl9_tGVA\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b7b226b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a3044415163445167414535447650334f4b643836764334566f7875716f69437045357a3855696f6c626c6378447250624c6441737362336f35744b6f526762584274383472686c6f39782d466a78496a6261746665496678676763724d6d4f51227d5d2c226174745f736571223a312c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d7322",
+    "sig": "qjIJ209xd5qXdKVssQtUxywzkW-9FOsChWonaL2U1wGnTbyjP7sssWswR49Q89CX6M6iT5AWUSkGiKtl9_tGVA",
+    "reason": "bad_sig",
+    "note": "signed over att_seq 9, sent with att_seq 1"
+   },
+   {
+    "name": "wrong_domain",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [
+     "captain_member"
+    ],
+    "att_seq": 1,
+    "signed_by": "record_issuer",
+    "signed_domain": "47572d424f41542d5245434f52442d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[{\"kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5DvP3OKd86vC4VoxuqoiCpE5z8UiolblcxDrPbLdAssb3o5tKoRgbXBt84rhlo9x-FjxIjbatfeIfxggcrMmOQ\"}],\"att_seq\":1,\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\",\"sig\":\"RPQ7VK2bHrqCdA-AFU9rKOihGaxgJQr6OLZ7oISVwOggHUmpQOdDgUYx8eZAchXuHIqCoVvueXV9txUKBNAYRw\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b7b226b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a3044415163445167414535447650334f4b643836764334566f7875716f69437045357a3855696f6c626c6378447250624c6441737362336f35744b6f526762584274383472686c6f39782d466a78496a6261746665496678676763724d6d4f51227d5d2c226174745f736571223a312c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d7322",
+    "sig": "RPQ7VK2bHrqCdA-AFU9rKOihGaxgJQr6OLZ7oISVwOggHUmpQOdDgUYx8eZAchXuHIqCoVvueXV9txUKBNAYRw",
+    "reason": "bad_sig",
+    "note": "the same bytes signed under the Boat Record domain: never an attestation"
+   },
+   {
+    "name": "older_issuer",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [
+     "captain_member"
+    ],
+    "att_seq": 1,
+    "signed_by": "old_record_issuer",
+    "signed_domain": "47572d504552534f4e2d4b4559532d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[{\"kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5DvP3OKd86vC4VoxuqoiCpE5z8UiolblcxDrPbLdAssb3o5tKoRgbXBt84rhlo9x-FjxIjbatfeIfxggcrMmOQ\"}],\"att_seq\":1,\"issuer_kid\":\"tMB6zOTjZMN1FVBoH9hhW1phwjekSzf_4jHNyYjFCIM\",\"sig\":\"e520Sod1v44eKtm52qkYbgS6E4AuZMvQHiLm05UTUpuRg8FsRe2iQyUMC0KVTSW4ai5QQFZ3s62PC_YHuSGzXQ\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b7b226b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a3044415163445167414535447650334f4b643836764334566f7875716f69437045357a3855696f6c626c6378447250624c6441737362336f35744b6f526762584274383472686c6f39782d466a78496a6261746665496678676763724d6d4f51227d5d2c226174745f736571223a312c226973737565725f6b6964223a22744d42367a4f546a5a4d4e314656426f4839686857317068776a656b537a665f346a484e79596a4643494d22",
+    "sig": "e520Sod1v44eKtm52qkYbgS6E4AuZMvQHiLm05UTUpuRg8FsRe2iQyUMC0KVTSW4ai5QQFZ3s62PC_YHuSGzXQ",
+    "reason": "stale",
+    "note": "signed by an older issuer: issuer_kid is not the held record's; the app fetches a new one"
+   },
+   {
+    "name": "issuer_kid_mismatch",
+    "user_uuid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+    "keys": [
+     "captain_member"
+    ],
+    "att_seq": 1,
+    "signed_by": "record_issuer",
+    "signed_domain": "47572d504552534f4e2d4b4559532d763100",
+    "attestation": "{\"v\":1,\"user_uuid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"keys\":[{\"kid\":\"7MBHKZysRI2njanGRrQq_1lsn1iCsGjTtipvau_oIZQ\",\"pub\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5DvP3OKd86vC4VoxuqoiCpE5z8UiolblcxDrPbLdAssb3o5tKoRgbXBt84rhlo9x-FjxIjbatfeIfxggcrMmOQ\"}],\"att_seq\":1,\"issuer_kid\":\"tMB6zOTjZMN1FVBoH9hhW1phwjekSzf_4jHNyYjFCIM\",\"sig\":\"i4loH5mZG6pfC3YFxvVUiTE-o9sEZpxXrjv-XmLbQyj6Zx1WseIVPXkwF5z-_xdI1gMw15C4urHuR8w93QhdQQ\"}",
+    "message_hex": "47572d504552534f4e2d4b4559532d7631007b2276223a312c22757365725f75756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226b657973223a5b7b226b6964223a22374d42484b5a79735249326e6a616e47527251715f316c736e31694373476a547469707661755f6f495a51222c22707562223a224d466b77457759484b6f5a497a6a3043415159494b6f5a497a6a3044415163445167414535447650334f4b643836764334566f7875716f69437045357a3855696f6c626c6378447250624c6441737362336f35744b6f526762584274383472686c6f39782d466a78496a6261746665496678676763724d6d4f51227d5d2c226174745f736571223a312c226973737565725f6b6964223a22744d42367a4f546a5a4d4e314656426f4839686857317068776a656b537a665f346a484e79596a4643494d22",
+    "sig": "i4loH5mZG6pfC3YFxvVUiTE-o9sEZpxXrjv-XmLbQyj6Zx1WseIVPXkwF5z-_xdI1gMw15C4urHuR8w93QhdQQ",
+    "reason": "stale",
+    "note": "signed by the held issuer but naming another issuer_kid"
+   }
+  ]
+ },
+ "captain_grant": {
+  "domain_hex": "47572d4341505441494e2d4752414e542d763100",
+  "cases": [
+   {
+    "name": "grant",
+    "args": {
+     "boat_uuid": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d",
+     "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+     "captain_name": "Luca",
+     "invite_id": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain",
+     "accepted_at": 1795430400000,
+     "grant_sig": "shxkfLaz-AT3PbmrPhK74ZXRD1t7zv30sxzknShoYpCOZheMB6nmKjKs1Gw57u-bYhJ5hVRN4Pt9OCTdpuegpg",
+     "issuer_kid": "UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms"
+    },
+    "grant_json": "{\"v\":1,\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"captain_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"captain_name\":\"Luca\",\"accepted_at\":1795430400000,\"invite_id\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain\",\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\"}",
+    "message_hex": "47572d4341505441494e2d4752414e542d7631007b2276223a312c22626f61745f75756964223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c226361707461696e5f756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226361707461696e5f6e616d65223a224c756361222c2261636365707465645f6174223a313739353433303430303030302c22696e766974655f6964223a2237623065326134632d316433662d346135622d396338642d3065316632613362346335643a623837636363393961333832393365396366623665333863356534613566653434356362313231613938663466353633393431323962346133396633376464333a6361707461696e222c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d73227d",
+    "reason": "ok",
+    "note": "an accepted captain invitation"
+   },
+   {
+    "name": "non_ascii_name",
+    "args": {
+     "boat_uuid": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d",
+     "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+     "captain_name": "Jos\u00e9",
+     "invite_id": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain",
+     "accepted_at": 1795430400000,
+     "grant_sig": "S1mM3Nkmkojs8kpa3GE702LM1gQ5W5gbSyT0HZ5aLpIRWOCN6n71YVKZzsGCg3l1Bxg_46lsnMr9XgboR_ZB2g",
+     "issuer_kid": "UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms"
+    },
+    "grant_json": "{\"v\":1,\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"captain_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"captain_name\":\"Jos\u00e9\",\"accepted_at\":1795430400000,\"invite_id\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain\",\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\"}",
+    "message_hex": "47572d4341505441494e2d4752414e542d7631007b2276223a312c22626f61745f75756964223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c226361707461696e5f756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226361707461696e5f6e616d65223a224a6f73c3a9222c2261636365707465645f6174223a313739353433303430303030302c22696e766974655f6964223a2237623065326134632d316433662d346135622d396338642d3065316632613362346335643a623837636363393961333832393365396366623665333863356534613566653434356362313231613938663466353633393431323962346133396633376464333a6361707461696e222c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d73227d",
+    "reason": "ok",
+    "note": "captain_name is UTF-8 in the signed bytes, unescaped"
+   },
+   {
+    "name": "quote_in_name",
+    "args": {
+     "boat_uuid": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d",
+     "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+     "captain_name": "O\"Brien",
+     "invite_id": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain",
+     "accepted_at": 1795430400000,
+     "grant_sig": "iiGOOMyjx1uK7TbUM7KKiPu2LJ6H4Sqcsu0ubNNObCDMhk5RvRW3C2kMeNLGslICPzttO2FQuiol1MrOqEoVoA",
+     "issuer_kid": "UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms"
+    },
+    "grant_json": "{\"v\":1,\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"captain_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"captain_name\":\"O\\\"Brien\",\"accepted_at\":1795430400000,\"invite_id\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain\",\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\"}",
+    "message_hex": "47572d4341505441494e2d4752414e542d7631007b2276223a312c22626f61745f75756964223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c226361707461696e5f756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226361707461696e5f6e616d65223a224f5c22427269656e222c2261636365707465645f6174223a313739353433303430303030302c22696e766974655f6964223a2237623065326134632d316433662d346135622d396338642d3065316632613362346335643a623837636363393961333832393365396366623665333863356534613566653434356362313231613938663466353633393431323962346133396633376464333a6361707461696e222c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d73227d",
+    "reason": "ok",
+    "note": "a quote in captain_name is escaped as JSON.stringify does"
+   },
+   {
+    "name": "name_changed",
+    "args": {
+     "boat_uuid": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d",
+     "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+     "captain_name": "Marco",
+     "invite_id": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain",
+     "accepted_at": 1795430400000,
+     "grant_sig": "shxkfLaz-AT3PbmrPhK74ZXRD1t7zv30sxzknShoYpCOZheMB6nmKjKs1Gw57u-bYhJ5hVRN4Pt9OCTdpuegpg",
+     "issuer_kid": "UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms"
+    },
+    "grant_json": "{\"v\":1,\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"captain_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"captain_name\":\"Marco\",\"accepted_at\":1795430400000,\"invite_id\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain\",\"issuer_kid\":\"UjVD3IhajJx2nI5unBN1UriEKCIjgjPRiGUd63UFNms\"}",
+    "message_hex": "47572d4341505441494e2d4752414e542d7631007b2276223a312c22626f61745f75756964223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c226361707461696e5f756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226361707461696e5f6e616d65223a224d6172636f222c2261636365707465645f6174223a313739353433303430303030302c22696e766974655f6964223a2237623065326134632d316433662d346135622d396338642d3065316632613362346335643a623837636363393961333832393365396366623665333863356534613566653434356362313231613938663466353633393431323962346133396633376464333a6361707461696e222c226973737565725f6b6964223a22556a5644334968616a4a78326e4935756e424e31557269454b43496a676a505269475564363355464e6d73227d",
+    "reason": "bad_sig",
+    "note": "captain_name changed after signing"
+   },
+   {
+    "name": "older_issuer",
+    "args": {
+     "boat_uuid": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d",
+     "captain_uid": "0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04",
+     "captain_name": "Luca",
+     "invite_id": "7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain",
+     "accepted_at": 1795430400000,
+     "grant_sig": "pmRV2tn9YYvUrCIpcz-6N5v1PXbjqzgTDPHV-6Q6jnG4qoypEHpbU_RQjG_8-ciRQBicaX7fbMQoQXrNaMuKgQ",
+     "issuer_kid": "tMB6zOTjZMN1FVBoH9hhW1phwjekSzf_4jHNyYjFCIM"
+    },
+    "grant_json": "{\"v\":1,\"boat_uuid\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d\",\"captain_uid\":\"0b6f2c1e-6a51-4c7e-9a43-2d1e5f7a8b04\",\"captain_name\":\"Luca\",\"accepted_at\":1795430400000,\"invite_id\":\"7b0e2a4c-1d3f-4a5b-9c8d-0e1f2a3b4c5d:b87ccc99a38293e9cfb6e38c5e4a5fe445cb121a98f4f56394129b4a39f37dd3:captain\",\"issuer_kid\":\"tMB6zOTjZMN1FVBoH9hhW1phwjekSzf_4jHNyYjFCIM\"}",
+    "message_hex": "47572d4341505441494e2d4752414e542d7631007b2276223a312c22626f61745f75756964223a2237623065326134632d316433662d346135622d396338642d306531663261336234633564222c226361707461696e5f756964223a2230623666326331652d366135312d346337652d396134332d326431653566376138623034222c226361707461696e5f6e616d65223a224c756361222c2261636365707465645f6174223a313739353433303430303030302c22696e766974655f6964223a2237623065326134632d316433662d346135622d396338642d3065316632613362346335643a623837636363393961333832393365396366623665333863356534613566653434356362313231613938663466353633393431323962346133396633376464333a6361707461696e222c226973737565725f6b6964223a22744d42367a4f546a5a4d4e314656426f4839686857317068776a656b537a665f346a484e79596a4643494d227d",
+    "reason": "stale",
+    "note": "signed by an older issuer: issuer_kid is not the held record's"
+   }
+  ]
+ },
+ "counts": {
+  "keys": 6,
+  "contexts": 5,
+  "mqtt_cases": 35,
+  "rest_cases": 14,
+  "rest_body_binding": 3,
+  "canonical_serial": 17,
+  "classification_rows": 94,
+  "classification_sites": 52,
+  "path_rule": 10,
+  "key_label": 15,
+  "set_channel_copies": 11,
+  "registration_refusal": 12,
+  "field_updater_cases": 4,
+  "person_key_attestation_cases": 8,
+  "captain_grant_cases": 5
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@galvanicworks/claude-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Galvanic Voice MCP connector",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Galvanic Works S.L.",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "files": ["dist", "LICENSE", "README.md", "PRIVACY.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/**/*.test.js\""
+  },
+  "dependencies": { "@noble/curves": "2.5.0" },
+  "devDependencies": { "typescript": "^5.7.0", "@types/node": "^22.0.0" }
+}
