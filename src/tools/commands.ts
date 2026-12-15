@@ -4,13 +4,22 @@
 //   1. session.gate(): signed out, withdrawn or no boat answer with no network;
 //   2. the selected boat's Boat Record (getBoatRecord), parsed;
 //   3. one relay session (read() with `session`), filters: the Voices'
-//      refusal topic and, for fleet_config_set, gw/v1/config/fleet;
+//      refusal topic, for fleet_config_set gw/v1/config/fleet, and the app's
+//      filters for the row's reply (catalogue `reply`, W4 P1), subscribed
+//      before the publish;
 //   4. in it: build the bytes the app's publisher writes, sign them as the
 //      app's WriteSigner does (listed key only), publish (MQTT) or write (REST
-//      to the master); a signed MQTT write waits WRITE_ACK_WAIT_MS for the
-//      Voice's refusal of it;
-//   5. the result: {topic|path, sent, signed, unsigned_why?, refusal}; not sent →
-//      failure sign_not_ready / blocked; a refusal → failure refused.
+//      to the master); then wait, as the app, for the Voice's reply
+//      (catalogue `reply`, its bound) or its refusal, one wait
+//      (src/write/answer.ts). voice_param_set and set_volume repeat the send
+//      on the app's held-write schedule. A row with no reply: a signed MQTT
+//      write waits WRITE_ACK_WAIT_MS for the Voice's refusal of it;
+//   5. the result: {topic|path, sent, signed, unsigned_why?, refusal, reply?,
+//      attempts?}; not sent → failure sign_not_ready / blocked; a refusal →
+//      failure refused; no reply within the bound → failure no_reply, the same
+//      body with the parts received. A relay failure after a held send left →
+//      the relay's failure, its body {topic, sent, signed, attempts,
+//      may_have_been_applied: true, relay_body?} (W4 review m1).
 //
 // A U-door write without a U-proof, or a write with no target Voice known yet
 // (no live master /status in this session), asks the Voice for publish_status
@@ -24,11 +33,25 @@ import { randomUUID } from 'node:crypto';
 import type { CallToolResult, McpServer, ServerContext } from '@modelcontextprotocol/server';
 
 import type { Session } from '../auth/session.js';
-import { type BuildCtx, CATALOGUE, isRefused, liveVolatile, type MqttOut, type Refused, type RestOut, type Row } from '../commands/catalogue.js';
+import { decodePayload, topicMatches } from '../boat/cache.js';
+import {
+  type BuildCtx,
+  CATALOGUE,
+  HELD_MAX_ATTEMPTS,
+  heldBackoffMs,
+  isRefused,
+  liveVolatile,
+  type MqttOut,
+  type Refused,
+  type Reply,
+  type RestOut,
+  type Row,
+} from '../commands/catalogue.js';
 import { SignFacts, StatusObservation } from '../signing/gate.js';
 import { HeldRecord } from '../signing/record.js';
-import type { SessionIo } from '../transport/relay.js';
-import { matchesOwn, onOwnRefusal, parseRefusal, type Refusal, refusalTopicSerial } from '../write/refusal.js';
+import type { LiveMessage, RelayFailure, SessionIo } from '../transport/relay.js';
+import { type Answer, awaitAnswer, type Own, type ReplyWait } from '../write/answer.js';
+import { onOwnRefusal, parseRefusal, type Refusal } from '../write/refusal.js';
 import { WRITE_ACK_WAIT_MS } from '../write/send.js';
 import { type SignContext, type SignOutcome, signMqtt, signRest } from '../write/signer.js';
 import { failure, ok, relayFailure } from './result.js';
@@ -116,27 +139,103 @@ function withRefusal(base: Record<string, unknown>, r: Refusal | null): CallTool
   return failure({ reason: 'refused', body: { ...base, refusal: refusalJson(r) } });
 }
 
-async function runMqtt(io: SessionIo, ctx: SignContext, out: MqttOut): Promise<CallToolResult> {
-  const s = await signWithRetry(io, ctx, () => signMqtt(ctx, out.topic, out.payload));
-  if (s.kind === 'notNow') return failure({ reason: 'sign_not_ready', body: s.why });
-  if (s.kind === 'blocked') return failure({ reason: 'blocked', body: s.why });
-  if (s.kind === 'signedRest') return failure({ reason: 'sign_not_ready', body: 'a REST signature for an MQTT write' });
-  const payload = s.kind === 'signed' ? s.payload : out.payload;
-  const sent = await io.publish(out.topic, Buffer.from(payload, 'utf8'), { qos: out.qos, retain: out.retain });
-  if (!sent.ok) return relayFailure(sent);
-  const base: Record<string, unknown> = { topic: out.topic, sent: true, signed: s.kind === 'signed' };
-  if (s.kind === 'unsignedAllowed') return ok({ ...base, unsigned_why: s.why, refusal: null });
-  const own = { kid: s.kid, ctr: s.ctr, door: s.door, target: s.target };
-  let refusal: Refusal | null = null;
-  const m = await io.next((x) => {
-    const serial = refusalTopicSerial(x.topic);
-    const r = serial === null ? null : parseRefusal(serial, x.payload.toString('utf8'));
-    if (r === null || !matchesOwn(r, own)) return false;
-    refusal = r;
-    return true;
-  }, WRITE_ACK_WAIT_MS);
-  if (m !== null && refusal !== null && ctx.store !== null) await onOwnRefusal(refusal, ctx.store);
-  return withRefusal(base, refusal);
+/** The read tools' value shape (Doc 0132 §6.2): one message of the reply as received. */
+const view = (m: LiveMessage): Record<string, unknown> => ({
+  topic: m.topic,
+  received_ms: m.received_ms,
+  retained: m.retained,
+  payload: decodePayload(m.payload),
+});
+
+/**
+ * The catalogue's reply rule over the session's messages (payloads decoded as the read tools do).
+ * The app's matcher sees only what its subscription delivers: a message off the rule's filters
+ * (another reply row's answer, a refusal) is never its reply.
+ */
+function adapt(rule: Reply): ReplyWait {
+  const done = rule.done ?? ((): boolean => true);
+  const part = rule.part;
+  return {
+    ours: (m) => rule.filters.some((f) => topicMatches(f, m.topic)) && rule.ours({ topic: m.topic, payload: decodePayload(m.payload) }),
+    done: (ps) => done(ps.map((p) => decodePayload(p.payload))),
+    ...(part === undefined ? {} : { part: (m: LiveMessage) => part(decodePayload(m.payload)) ?? null }),
+  };
+}
+
+/** The sends of a held write made so far: base once one send left, publishes issued. */
+interface HeldSends {
+  base: Record<string, unknown> | null;
+  publishes: number;
+}
+
+/**
+ * A relay failure; after a held send left, with the sends made (W4 review m1): each may have
+ * reached the Voice and been applied. The relay drops the session's own result on a link failure
+ * (relay.ts `until`), so runCommand reads the sends from here.
+ */
+function failureAfterSends(f: RelayFailure, held: HeldSends): CallToolResult {
+  const r = relayFailure(f);
+  if (held.base === null) return r;
+  const { body, ...rest } = r.structuredContent as { reason: string; body?: unknown };
+  const b: Record<string, unknown> = { ...held.base, attempts: held.publishes, may_have_been_applied: true };
+  if (body !== undefined) b['relay_body'] = body;
+  return failure({ ...rest, body: b });
+}
+
+/**
+ * Sign, publish and wait (step 4). rule null: today's refusal-only wait of a signed write. A held
+ * rule: up to HELD_MAX_ATTEMPTS sends, each signed again with the same body, each followed by its
+ * backoff; a send that cannot be signed after the first waits its backoff for an earlier send's reply.
+ */
+async function runMqtt(
+  io: SessionIo,
+  ctx: SignContext,
+  out: MqttOut,
+  rule: Reply | null,
+  waitOf: (appMs: number) => number,
+  sends: HeldSends,
+): Promise<CallToolResult> {
+  const held = rule !== null && rule.wait === 'held';
+  const attempts = held ? HELD_MAX_ATTEMPTS : 1;
+  const own: Own[] = [];
+  let base: Record<string, unknown> | null = null;
+  let last: Answer = { kind: 'none', parts: [], shadow: null };
+  let n = 0;
+  while (n < attempts) {
+    n++;
+    const s = await signWithRetry(io, ctx, () => signMqtt(ctx, out.topic, out.payload));
+    const sendable = s.kind === 'signed' || s.kind === 'unsignedAllowed';
+    if (!sendable && n === 1) {
+      if (s.kind === 'notNow') return failure({ reason: 'sign_not_ready', body: s.why });
+      if (s.kind === 'blocked') return failure({ reason: 'blocked', body: s.why });
+      return failure({ reason: 'sign_not_ready', body: 'a REST signature for an MQTT write' });
+    }
+    if (sendable) {
+      const payload = s.kind === 'signed' ? s.payload : out.payload;
+      if (held) sends.publishes++;
+      const sent = await io.publish(out.topic, Buffer.from(payload, 'utf8'), { qos: out.qos, retain: out.retain });
+      if (!sent.ok) return failureAfterSends(sent, sends);
+      base = { topic: out.topic, sent: true, signed: s.kind === 'signed' };
+      if (held && sends.base === null) sends.base = base;
+      if (s.kind === 'unsignedAllowed') {
+        base['unsigned_why'] = s.why;
+        if (rule === null) return ok({ ...base, refusal: null });
+      } else {
+        own.push({ kid: s.kid, ctr: s.ctr, door: s.door, target: s.target });
+      }
+    }
+    const appMs = rule === null ? WRITE_ACK_WAIT_MS : rule.wait === 'held' ? heldBackoffMs(n) : rule.wait.ms;
+    last = await awaitAnswer(io, { reply: rule === null ? null : adapt(rule), own, waitMs: waitOf(appMs), store: ctx.store });
+    if (last.kind !== 'none') break;
+  }
+  // base is set: the first attempt either sent or returned.
+  const sentBase = base!;
+  if (rule === null) return withRefusal(sentBase, last.kind === 'refused' ? last.refusal : last.shadow);
+  if (last.kind === 'refused') return withRefusal(sentBase, last.refusal);
+  const shadow = last.shadow === null ? null : { ...refusalJson(last.shadow), shadow_refusal: true };
+  const body: Record<string, unknown> = { ...sentBase, refusal: shadow, reply: last.parts.map(view) };
+  if (held) body['attempts'] = n;
+  return last.kind === 'reply' ? ok(body) : failure({ reason: 'no_reply', body });
 }
 
 async function runRest(io: SessionIo, ctx: SignContext, out: RestOut): Promise<CallToolResult> {
@@ -187,6 +286,10 @@ export async function runCommand(session: Session, row: Row, args: Record<string
   const filters = [REFUSAL_FILTER];
   if (row.kind === 'mqtt' && row.fleet === true) filters.push(FLEET_TOPIC);
   if (row.kind === 'mqtt' && row.reads !== undefined) filters.push(...row.reads(args).filter((t) => !filters.includes(t)));
+  // The reply's filters are constants or `+` filters of the args, never of the built body.
+  if (row.kind === 'mqtt') filters.push(...(row.reply?.(args, null)?.filters ?? []).filter((t) => !filters.includes(t)));
+  const waitOf = (appMs: number): number => session.deps.commandWaitMs?.(appMs) ?? appMs;
+  const sends: HeldSends = { base: null, publishes: 0 };
   const r = await session.transport.read(g.boat, g.jwt, {
     filters,
     signal,
@@ -208,10 +311,12 @@ export async function runCommand(session: Session, row: Row, args: Record<string
         },
       };
       const out = built(() => row.build(args, bc));
-      return isRefused(out) ? failure(out) : runMqtt(io, ctx, out);
+      if (isRefused(out)) return failure(out);
+      const rule = row.reply?.(args, JSON.parse(out.payload) as unknown) ?? null;
+      return runMqtt(io, ctx, out, rule, waitOf, sends);
     },
   });
-  if (!r.ok) return relayFailure(r);
+  if (!r.ok) return failureAfterSends(r, sends);
   return r.rest ?? failure({ reason: 'network', body: 'no result' });
 }
 

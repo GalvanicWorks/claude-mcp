@@ -11,9 +11,13 @@ import type { McpServer, ServerContext } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 
 import type { Session } from '../auth/session.js';
+import { withFields } from './read.js';
 import { failure, ok } from './result.js';
 
 export const WEATHER_COMMON = { wind_speed_unit: 'ms', timezone: 'UTC' } as const;
+
+/** The weather origin's paths the weather tools call. */
+export const WEATHER_PATHS = { forecast: '/v1/forecast', marine: '/v1/marine', catalogue: '/v1/catalogue' } as const;
 
 async function get(f: typeof fetch, url: string, signal: AbortSignal): Promise<{ status: number; body: unknown }> {
   const res = await f(url, { signal });
@@ -32,9 +36,11 @@ export function registerWeatherTools(server: McpServer, session: Session, f: typ
   server.registerTool(
     'weather_forecast',
     {
-      description:
-        'Forecast and marine values at a position (GET /v1/forecast and /v1/marine of weather.galvanicworks.com), ' +
-        'hourly variables as Open-Meteo names them; wind in m/s, times UTC.',
+      description: withFields(
+        'Forecast and marine values at a position (GET /v1/forecast and /v1/marine of weather.galvanicworks.com). ' +
+          "Hourly variables use Open-Meteo's names. Wind is in m/s and times are UTC, as the connector requests. " +
+          "Other units are the origin's.",
+      ),
       inputSchema: z.object({
         lat: z.number(),
         lon: z.number(),
@@ -50,8 +56,8 @@ export function registerWeatherTools(server: McpServer, session: Session, f: typ
       for (const [k, v] of Object.entries(WEATHER_COMMON)) q.set(k, v);
       try {
         const [forecast, marine] = await Promise.all([
-          get(f, `${endpoints.weatherBase}/v1/forecast?${q}`, ctx.mcpReq.signal),
-          get(f, `${endpoints.weatherBase}/v1/marine?${q}`, ctx.mcpReq.signal),
+          get(f, `${endpoints.weatherBase}${WEATHER_PATHS.forecast}?${q}`, ctx.mcpReq.signal),
+          get(f, `${endpoints.weatherBase}${WEATHER_PATHS.marine}?${q}`, ctx.mcpReq.signal),
         ]);
         return ok({ forecast, marine });
       } catch (e) {
@@ -62,12 +68,19 @@ export function registerWeatherTools(server: McpServer, session: Session, f: typ
 
   server.registerTool(
     'weather_catalogue',
-    { description: 'The catalogue of the weather origin (GET /v1/catalogue), as received.', inputSchema: z.object({}) },
+    {
+      description: withFields(
+        'The catalogue of the weather origin (GET /v1/catalogue), as received. Top level: models[], generated, origin, ' +
+          'attribution. Each model: id, kind (forecast or marine), displayName, resolutionKm, maxHorizonHours, ' +
+          'coverage{minLat, maxLat, minLon, maxLon}.',
+      ),
+      inputSchema: z.object({}),
+    },
     async (_a, ctx: ServerContext) => {
       const g = await session.gateSession();
       if (!g.ok) return failure({ reason: g.reason });
       try {
-        const c = await get(f, `${endpoints.weatherBase}/v1/catalogue`, ctx.mcpReq.signal);
+        const c = await get(f, `${endpoints.weatherBase}${WEATHER_PATHS.catalogue}`, ctx.mcpReq.signal);
         return c.status === 200 ? ok({ body: c.body } as Record<string, unknown>) : failure({ reason: `http_${c.status}`, status: c.status, body: c.body });
       } catch (e) {
         return failure({ reason: 'network', body: String(e) });

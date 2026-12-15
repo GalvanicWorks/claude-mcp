@@ -4,12 +4,15 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { LIBRARY_TOPIC, STORAGE_TOPIC } from '../src/node/wire.js';
+import { FIELDS_URL, FILTERS, REST_PATHS } from '../src/tools/read.js';
+import { WEATHER_PATHS } from '../src/tools/weather.js';
 import { harness, masterStatus, signIn } from './helpers/harness.js';
 import { call, connect } from './helpers/mcp.js';
 
@@ -113,6 +116,124 @@ test('SV1 tools/list is exactly the four session tools, the read tools of Doc 01
     await m.close();
     await h.stop();
   }
+});
+
+/** The read tools whose description links docs/fields.md (W4 P4). */
+const READ_TOOLS = [
+  'boat_live',
+  'boat_safety',
+  'boat_crew',
+  'boat_plan',
+  'boat_performance',
+  'boat_topic',
+  'boat_instruments',
+  'history_telemetry',
+  'history_track',
+  'history_trips',
+  'history_anchorages',
+  'history_log_notes',
+  'history_alerts',
+  'maintenance_read',
+  'weather_forecast',
+  'weather_catalogue',
+  'message_list',
+];
+const FIELDS_MD = new URL('../../docs/fields.md', import.meta.url); // dist-test/test → repo root, as the fixtures do
+
+async function listedTools(): Promise<{ name: string; description?: string; outputSchema?: unknown }[]> {
+  const h = await harness();
+  const m = await connect(h.session);
+  try {
+    return (await m.client.listTools()).tools;
+  } finally {
+    await m.close();
+    await h.stop();
+  }
+}
+
+test("SV-F1 every read tool's description is non-empty and links docs/fields.md", async () => {
+  assert.equal(FIELDS_URL, 'https://github.com/GalvanicWorks/claude-mcp/blob/main/docs/fields.md');
+  const tools = await listedTools();
+  for (const name of READ_TOOLS) {
+    const t = tools.find((x) => x.name === name);
+    assert.ok(t, name);
+    assert.ok((t.description ?? '').length > 0, name);
+    assert.ok((t.description ?? '').includes(FIELDS_URL), name);
+  }
+});
+
+test('SV-F2 docs/fields.md names every FILTERS filter, every REST path and every topic message_list reads', () => {
+  const md = readFileSync(FIELDS_MD, 'utf8');
+  for (const group of Object.values(FILTERS)) for (const f of group) assert.ok(md.includes(`\`${f}\``), f);
+  for (const p of Object.values(REST_PATHS)) assert.ok(md.includes(p), p);
+  for (const p of [`${REST_PATHS.telemetry}/{type}`, `${REST_PATHS.telemetry}/{type}/latest`]) assert.ok(md.includes(p), p);
+  for (const p of Object.values(WEATHER_PATHS)) assert.ok(md.includes(p), p);
+  for (const topic of [LIBRARY_TOPIC, STORAGE_TOPIC]) assert.ok(md.includes(topic), topic);
+});
+
+test('SV-F3 every field row of docs/fields.md carries its source', () => {
+  const lines = readFileSync(FIELDS_MD, 'utf8').split('\n');
+  let rows = 0;
+  lines.forEach((l, i) => {
+    if (!l.startsWith('|') || l.startsWith('|---') || (lines[i + 1] ?? '').startsWith('|---')) return;
+    rows++;
+    const src = l.split('|')[3];
+    assert.ok(src !== undefined, `line ${i + 1}: no third cell`);
+    assert.ok(
+      /[\w./-]+\.(h|cpp|dart|ts):\d+/.test(src) || src.includes('meaning not documented in the firmware') || src.includes('Open-Meteo'),
+      `line ${i + 1}: ${l}`,
+    );
+  });
+  assert.ok(rows > 0);
+});
+
+test('SV-F4 the descriptions state the unit traps', async () => {
+  const tools = await listedTools();
+  const d = (name: string): string => tools.find((x) => x.name === name)?.description ?? '';
+  const traps: Record<string, string[]> = {
+    boat_live: ['once per Voice', 'offset_m', 'twa_deg −180..180, negative = port'],
+    boat_plan: ['fraction'],
+    history_telemetry: ['per-mille', 'tenths', 'rpm/10', 'fluid', 'ignore limit', '/latest answers type system_metrics'],
+    history_trips: ['apparent'],
+    boat_instruments: ['Unix seconds', 'radians', 'kelvin', 'pascal', 'm/s'],
+    boat_crew: ['medical_notes', 'emergency_contact'],
+  };
+  for (const [name, words] of Object.entries(traps)) for (const w of words) assert.ok(d(name).includes(w), `${name}: ${w}`);
+  // F1: live twa_deg is signed (true_wind_apply.h:77-81); it must not be described as 0-360.
+  assert.ok(!d('boat_live').includes('twa_deg 0-360'), 'boat_live: twa_deg 0-360');
+  // F5: typical_awd_deg is the apparent wind's compass direction (trip_session_stats.h:69), not true wind.
+  assert.ok(!/true wind\), typical_awd_deg/.test(d('history_trips')), 'history_trips: typical_awd_deg listed as true wind');
+});
+
+test('SV-F6 docs/fields.md states the reviewed meanings and carries no internal references', () => {
+  const md = readFileSync(FIELDS_MD, 'utf8');
+  const row = (start: string): string => md.split('\n').find((l) => l.startsWith(start)) ?? '';
+  // F1: nav/state twa_deg is signed; the history wind row no longer claims nav/state differs.
+  assert.match(row('| `tws_kn`, `twa_deg` |'), /−180\.\.180 from the bow, negative = port/);
+  assert.ok(!row('| wind `tws_kn`, `twa_deg`, `twd_deg` |').includes('unlike nav/state'));
+  // F2: instrument values are SI.
+  assert.match(row('| `values{}` |'), /radians.*m\/s.*kelvin.*pascal/);
+  // F3: not every telemetry type is downsampled into `limit` buckets.
+  assert.match(row('| query `limit`, `offset` |'), /motion_window, motion_hull_ref, bracelet_sleep, zonewalk, coverage and reception/);
+  // F4: `+` is not always a Voice id.
+  assert.match(row('| `+` in a filter |'), /crew id.*MMSI/);
+  // F5: typical_awd_deg is apparent.
+  assert.match(row('| stats `avg_wind_kn`'), /apparent wind's compass direction/);
+  // F6: /latest of system_metrics answers system_metrics.
+  assert.match(row('| system_metrics '), /`\/latest` answers `system_metrics`/);
+  // F7: a stale battery part is null, not absent.
+  assert.match(row('| freshness |'), /null once older than 180 s/);
+  // F9: 128267 is sent only while a valid depth > 0 is fresh.
+  assert.match(row('| 128267 `depth_m` |'), /sent only while a valid depth > 0 is fresh/);
+  // F8 / public surface: no internal issue numbers, no private commit hashes.
+  assert.ok(!/#\d{2,}/.test(md), 'internal issue number');
+  assert.ok(!/\bcommit [0-9a-f]{7,}\b/.test(md) && !/\b[0-9a-f]{9,40}\b/.test(md), 'commit hash');
+  // F10: the history_telemetry section itself is present (REST_PATHS.telemetry alone is a prefix of other paths).
+  assert.ok(md.includes('## history_telemetry:'), 'history_telemetry section');
+});
+
+test('SV-F5 no tool declares an outputSchema', async () => {
+  for (const t of await listedTools()) assert.equal(t.outputSchema, undefined, t.name);
 });
 
 test('SV2 gv_status never makes a network request', async () => {

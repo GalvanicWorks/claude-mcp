@@ -14,8 +14,9 @@
 
 import { randomUUID } from 'node:crypto';
 
-import type { RelayFailure, SessionIo } from '../transport/relay.js';
-import { matchesOwn, onOwnRefusal, parseRefusal, type Refusal, refusalTopicSerial } from '../write/refusal.js';
+import type { LiveMessage, RelayFailure, SessionIo } from '../transport/relay.js';
+import { awaitAnswer, type Own } from '../write/answer.js';
+import type { Refusal } from '../write/refusal.js';
 import { type SignContext, type SignOutcome, signMqtt } from '../write/signer.js';
 import { hasNodeMessages } from './target.js';
 import { audioTopic, defineBody, type DefineFields, deleteBody, parseReply, type Reply, respTopic, speakBody, defineTopic, speakTopic, deleteTopic } from './wire.js';
@@ -115,33 +116,23 @@ export class NodeWriter {
     return out.kind === 'reply' ? { ...out, signed: s.kind === 'signed' } : out;
   }
 
-  /** The Voice's reply to rid/op, or an own non-shadow refusal of the write, within the wait. */
-  async #await(master: string, rid: string, op: string, own: { kid: string; ctr: number; door: string; target: string } | null): Promise<NodeOutcome> {
+  /** The Voice's reply to rid/op, or an own non-shadow refusal of the write, within the wait (src/write/answer.ts). */
+  async #await(master: string, rid: string, op: string, own: Own | null): Promise<NodeOutcome> {
     const resp = respTopic(master).toLowerCase();
-    let found: NodeOutcome | null = null;
-    const refusals: Refusal[] = [];
-    const m = await this.io.next((x) => {
-      if (x.topic.toLowerCase() === resp) {
-        const r = parseReply(x.payload.toString('utf8'));
-        if (r !== null && r.rid === rid && r.op === op) {
-          found = { kind: 'reply', reply: r, signed: false };
-          return true;
-        }
-        return false;
-      }
-      if (own === null) return false;
-      const serial = refusalTopicSerial(x.topic);
-      const r = serial === null ? null : parseRefusal(serial, x.payload.toString('utf8'));
-      if (r === null || !matchesOwn(r, own)) return false;
-      refusals.push(r);
-      if (r.shadow) return false;
-      found = { kind: 'refused', refusal: r };
-      return true;
-    }, this.o.waitMs);
-    if (this.ctx.store !== null) for (const r of refusals) await onOwnRefusal(r, this.ctx.store);
-    if (m === null || found === null) return { kind: 'no_reply', op };
-    const out = found as NodeOutcome;
-    const shadow = refusals.find((r) => r.shadow);
-    return out.kind === 'reply' && shadow !== undefined ? { ...out, shadow } : out;
+    const isOurs = (x: LiveMessage): boolean => {
+      if (x.topic.toLowerCase() !== resp) return false;
+      const r = parseReply(x.payload.toString('utf8'));
+      return r !== null && r.rid === rid && r.op === op;
+    };
+    const a = await awaitAnswer(this.io, {
+      reply: { ours: isOurs, done: () => true },
+      own: own === null ? [] : [own],
+      waitMs: this.o.waitMs,
+      store: this.ctx.store,
+    });
+    if (a.kind === 'refused') return { kind: 'refused', refusal: a.refusal };
+    if (a.kind === 'none') return { kind: 'no_reply', op };
+    const reply = parseReply(a.parts[0]!.payload.toString('utf8'))!;
+    return a.shadow === null ? { kind: 'reply', reply, signed: false } : { kind: 'reply', reply, signed: false, shadow: a.shadow };
   }
 }

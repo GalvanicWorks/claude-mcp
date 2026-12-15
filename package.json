@@ -5,6 +5,14 @@
   "description": "Galvanic Voice MCP connector",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Galvanic Works S.L.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GalvanicWorks/claude-mcp.git"
+  },
+  "homepage": "https://github.com/GalvanicWorks/claude-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/GalvanicWorks/claude-mcp/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.13"

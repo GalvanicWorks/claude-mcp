@@ -30,6 +30,7 @@ import { targetCheck, textCheck } from '../text/plain.js';
 import type { LiveMessage, SessionIo } from '../transport/relay.js';
 import { WRITE_ACK_WAIT_MS } from '../write/send.js';
 import { REFUSAL_FILTER, refusalJson, signContext, signWithRetry } from './commands.js';
+import { withFields } from './read.js';
 import { failure, ok, relayFailure } from './result.js';
 
 /** The language a Define carries when none is given and the Voice publishes none. */
@@ -357,7 +358,15 @@ export function registerMessageTools(server: McpServer, session: Session): void 
   );
   server.registerTool(
     'message_list',
-    { description: "The boat's message library index and its storage notice, as the master Voice publishes them.", inputSchema: z.object({}) },
+    {
+      description: withFields(
+        "The boat's message library index and its storage notice, as the master Voice publishes them. " +
+          'library {v, entries[], boat_lang?}. Each entry: id, lang, text, severity, target; expires_ms (epoch ms); bytes, ' +
+          'audio_sha256; defined_ms; kid, the signer, or "unsigned"; held_by[] (the Voices that hold the clip). ' +
+          'storage: library_bytes, entries; cap_bytes and warn_percent, only when set; near_full, full.',
+      ),
+      inputSchema: z.object({}),
+    },
     async (_a, ctx: ServerContext) => messageList(session, ctx.mcpReq.signal),
   );
   server.registerTool(

@@ -8,14 +8,108 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
+import { uidOfIdToken } from '../src/auth/firebase.js';
 import { accountKeyFile, readAccountPointer, sha256hex } from '../src/auth/paths.js';
 import { KEY_APP_NAME, mayRegisterKey, TOKEN_LEAD_S } from '../src/auth/session.js';
 import { SqliteKeySlots, SqliteSession } from '../src/auth/store.js';
+import { CLOUD_WAIT_MS } from '../src/cloud/callable.js';
 import { PersonKeyStore } from '../src/signing/key_store.js';
 import { dataOf } from './helpers/fake_cloud.js';
-import { BOAT, harness, signIn } from './helpers/harness.js';
+import { BOAT, harness, type Harness, signIn } from './helpers/harness.js';
 
 const KID_REMOVED = { error: { status: 'FAILED_PRECONDITION', message: 'removed', details: { reason: 'kid_removed' } } };
+
+function deferred<T = void>(): { promise: Promise<T>; resolve: (v: T) => void } {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+/** The user_id of the bearer ID token a request carries (the fake's ID tokens carry it), or null. */
+function bearerUid(init?: RequestInit): string | null {
+  const a = new Headers(init?.headers).get('authorization');
+  return a === null ? null : uidOfIdToken(a.replace(/^Bearer /, ''));
+}
+
+/** Resolves once the log has text in a line from index from on; throws after CLOUD_WAIT_MS. */
+async function untilLine(h: Harness, from: number, text: string): Promise<void> {
+  const end = Date.now() + CLOUD_WAIT_MS;
+  while (!h.lines.slice(from).includes(text)) {
+    if (Date.now() > end) throw new Error(`no log line "${text}"`);
+    await new Promise(setImmediate);
+  }
+}
+
+/** The second account of the race tests (SE2's user_uuid). */
+function toSecondAccount(h: Harness): void {
+  h.cloud.uid = 'uid-2';
+  h.cloud.userUuid = '99999999-2222-3333-4444-555555555555';
+}
+
+interface Held {
+  /** Resolves when the held request (or response) reached the wrapper. */
+  seen: Promise<void>;
+  release(): void;
+}
+
+/**
+ * A fetch wrapper for the race tests: holds the next request (before the
+ * real fetch) or response (after it) whose URL matches, runs an optional
+ * wait before chosen requests, and records every callable in send order
+ * with the uid of its bearer token.
+ */
+function gatedFetch(): {
+  fetch: typeof fetch;
+  hold(re: RegExp, at: 'request' | 'response'): Held;
+  waitBefore: ((url: string, init?: RequestInit) => Promise<void> | null) | null;
+  sent: { name: string; uid: string | null }[];
+} {
+  const real = fetch;
+  const holds: { re: RegExp; at: 'request' | 'response'; seen: () => void; gate: Promise<void> }[] = [];
+  const take = (url: string, at: 'request' | 'response'): { seen: () => void; gate: Promise<void> } | undefined => {
+    const i = holds.findIndex((x) => x.at === at && x.re.test(url));
+    return i < 0 ? undefined : holds.splice(i, 1)[0];
+  };
+  const g = {
+    sent: [] as { name: string; uid: string | null }[],
+    waitBefore: null as ((url: string, init?: RequestInit) => Promise<void> | null) | null,
+    hold(re: RegExp, at: 'request' | 'response'): Held {
+      const seen = deferred();
+      const gate = deferred();
+      holds.push({ re, at, seen: () => seen.resolve(), gate: gate.promise });
+      return { seen: seen.promise, release: () => gate.resolve() };
+    },
+    fetch: (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      const url = String(input);
+      const fn = url.indexOf('/fn/');
+      if (fn >= 0) g.sent.push({ name: url.slice(fn + 4), uid: bearerUid(init) });
+      const before = take(url, 'request');
+      if (before !== undefined) {
+        before.seen();
+        await before.gate;
+      }
+      const w = g.waitBefore?.(url, init);
+      if (w) await w;
+      const res = await real(input, init);
+      const after = take(url, 'response');
+      if (after !== undefined) {
+        after.seen();
+        await after.gate;
+      }
+      return res;
+    }) as typeof fetch,
+  };
+  return g;
+}
+
+async function rowsOf(dir: string, uid: string): Promise<Partial<Record<string, string>>> {
+  const s = await SqliteSession.open(accountKeyFile(dir, uid));
+  const rows = await s.all();
+  s.close();
+  return rows;
+}
 
 async function slotsOf(dir: string, uid: string): Promise<Map<string, string>> {
   const s = await SqliteKeySlots.open(accountKeyFile(dir, uid));
@@ -348,8 +442,19 @@ test('SE11 a withdrawn connector key stops everything even when mayRegisterKey r
   }
 });
 
-test('SE12 concurrent tool calls share one load and one online pass: no throw, one token refresh, one key confirmation', async () => {
-  const h = await harness();
+test('SE12 concurrent tool calls share one load and one online pass: no throw, one token refresh, one key confirmation, one registration attempt', async () => {
+  let down: RegExp | null = null;
+  let registerAttempts = 0;
+  const real = fetch;
+  const h = await harness({
+    deps: {
+      fetch: async (input, init) => {
+        if (/registerPersonKey/.test(String(input))) registerAttempts++;
+        if (down !== null && down.test(String(input))) throw new TypeError('fetch failed');
+        return real(input, init);
+      },
+    },
+  });
   try {
     await signIn(h);
     const failures: string[] = [];
@@ -364,16 +469,25 @@ test('SE12 concurrent tool calls share one load and one online pass: no throw, o
       if (s.state !== 'signedIn') failures.push(`state ${s.state}`);
     }
     assert.deepEqual(failures, []);
-    // As main.ts: resume() not awaited, then parallel tool calls.
+    // Parallel tool calls with no resume(), registration unreachable (keptForRetry:
+    // every pass not shared would confirm the key again).
+    down = /registerPersonKey/;
     const st = (): number => h.cloud.requests.filter((q) => q.path === '/st/token').length;
     const st0 = st();
     const keys0 = h.cloud.calls('listMyPersonKeys').length;
+    const reg0 = registerAttempts;
     const s = h.newSession();
-    void s.resume();
     const gs = await Promise.all([s.gate(), s.gate(), s.gate()]);
     for (const g of gs) assert.equal(g.ok, true);
     assert.equal(st() - st0, 1, 'one ID-token refresh');
     assert.equal(h.cloud.calls('listMyPersonKeys').length - keys0, 1, 'one key confirmation');
+    assert.equal(registerAttempts - reg0, 1, 'one registration attempt');
+    // As main.ts: resume() not awaited, then parallel tool calls.
+    const st1 = st();
+    const s2 = h.newSession();
+    void s2.resume();
+    for (const g of await Promise.all([s2.gate(), s2.gate(), s2.gate()])) assert.equal(g.ok, true);
+    assert.equal(st() - st1, 1, 'one ID-token refresh after a resume not awaited');
   } finally {
     await h.stop();
   }
@@ -425,6 +539,189 @@ test('SE14 a cloud outage is logged at its first occurrence and at recovery, not
     const n = h.lines.length;
     await s.gate();
     assert.equal(h.lines.length, n, 'nothing more once recovered');
+  } finally {
+    await h.stop();
+  }
+});
+
+test('SE15 tool calls during the browser wait of a sign-in answer for the account signed in', { timeout: CLOUD_WAIT_MS }, async () => {
+  const g = gatedFetch();
+  const h = await harness({ deps: { fetch: g.fetch } });
+  try {
+    await signIn(h);
+    const exchange = g.hold(/nodeSignInExchange/, 'request');
+    const p = signIn(h);
+    await exchange.seen;
+    const n = h.cloud.requests.length;
+    const gate = await h.session.gate();
+    await h.session.localView();
+    assert.equal(gate.ok, true);
+    if (gate.ok) assert.equal(gate.boat, BOAT);
+    assert.equal(h.session.userUuid, '11111111-2222-3333-4444-555555555555');
+    assert.equal(h.session.state, 'signedIn');
+    assert.equal(h.cloud.requests.length, n, 'no cloud request during the wait');
+    toSecondAccount(h);
+    exchange.release();
+    assert.deepEqual(await p, { signed_in: true });
+    assert.equal(readAccountPointer(h.dir), sha256hex('uid-2'));
+    assert.equal(h.session.userUuid, '99999999-2222-3333-4444-555555555555');
+  } finally {
+    await h.stop();
+  }
+});
+
+test('SE16 a tool call during the switch of a sign-in waits for it: one online pass, the boat chosen', async () => {
+  const g = gatedFetch();
+  const h = await harness({ deps: { fetch: g.fetch } });
+  try {
+    const jwt = g.hold(/issueGwJwt/, 'request');
+    const p = signIn(h);
+    await jwt.seen;
+    const gate = h.session.gate();
+    jwt.release();
+    const [answer, r] = await Promise.all([p, gate]);
+    assert.deepEqual(answer, { signed_in: true });
+    assert.equal(r.ok, true);
+    if (r.ok) assert.equal(r.boat, BOAT);
+    assert.deepEqual(h.cloud.callableNames(), ['nodeSignInExchange', 'issueGwJwt', 'listUserBoats', 'listMyPersonKeys', 'registerPersonKey', 'issueNodeLocalCertificate']);
+  } finally {
+    await h.stop();
+  }
+});
+
+test('SE17 switching to a second account while an online pass of the first is in flight: the first writes nothing into the second', { timeout: CLOUD_WAIT_MS }, async () => {
+  const g = gatedFetch();
+  const h = await harness({ deps: { fetch: g.fetch } });
+  try {
+    await signIn(h);
+    const t = h.newSession();
+    const exchange = g.hold(/nodeSignInExchange/, 'request');
+    const p = signIn(h, t);
+    await exchange.seen;
+    const token = g.hold(/\/st\/token/, 'response');
+    const gOld = t.gateSession();
+    const oldSettled = gOld.then(
+      () => undefined,
+      () => undefined,
+    );
+    await token.seen;
+    // The second account's GwJwt request waits until the first account's pass settled.
+    g.waitBefore = (url, init) => (/issueGwJwt/.test(url) && bearerUid(init) === 'uid-2' ? oldSettled : null);
+    const from = h.lines.length;
+    toSecondAccount(h);
+    exchange.release();
+    await untilLine(h, from, 'sign-in: signed in');
+    await new Promise(setImmediate);
+    token.release();
+    const [answer] = await Promise.all([p, gOld]);
+    // (a) no request with the first account's token after the first with the second's.
+    const firstB = g.sent.findIndex((x) => x.uid === 'uid-2');
+    assert.ok(firstB >= 0);
+    assert.deepEqual(g.sent.slice(firstB).filter((x) => x.uid === 'uid-1'), []);
+    // (b)
+    assert.deepEqual(answer, { signed_in: true });
+    assert.equal(t.state, 'signedIn');
+    assert.equal(t.userUuid, '99999999-2222-3333-4444-555555555555');
+    assert.equal(readAccountPointer(h.dir), sha256hex('uid-2'));
+    // (c)
+    const b = await rowsOf(h.dir, 'uid-2');
+    assert.equal(b.firebase_uid, 'uid-2');
+    assert.equal(b.refresh_token, 'refresh-2');
+    const a = await rowsOf(h.dir, 'uid-1');
+    assert.equal(a.firebase_uid, 'uid-1');
+    assert.equal(a.refresh_token, 'refresh-1');
+    // (d) no reload, no second online pass.
+    const n = h.cloud.requests.length;
+    assert.deepEqual(await t.gateSession(), { ok: true });
+    assert.equal(h.cloud.requests.length, n);
+  } finally {
+    await h.stop();
+  }
+});
+
+test('SE18 sign-out during an online pass: signed out, nothing left, no Firebase refusal logged', async () => {
+  const g = gatedFetch();
+  const h = await harness({ deps: { fetch: g.fetch } });
+  try {
+    await signIn(h);
+    const t = h.newSession();
+    const token = g.hold(/\/st\/token/, 'response');
+    const gs = t.gateSession();
+    await token.seen;
+    const from = h.lines.length;
+    const so = t.signOut();
+    // A tool call arriving while the sign-out is queued runs after it, never inside it.
+    const g2 = t.gateSession();
+    await new Promise(setImmediate);
+    token.release();
+    const [, , r2] = await Promise.all([gs, so, g2]);
+    assert.deepEqual(r2, { ok: false, reason: 'not_signed_in' });
+    assert.equal(t.state, 'signedOut');
+    assert.equal(t.lastReason, null);
+    assert.deepEqual(h.lines.slice(from).filter((l) => /Firebase refused/.test(l)), []);
+    assert.equal(readAccountPointer(h.dir), null);
+    assert.deepEqual(await rowsOf(h.dir, h.cloud.uid), {});
+    assert.equal((await slotsOf(h.dir, h.cloud.uid)).has('kid'), false);
+    const n = h.cloud.requests.length;
+    assert.deepEqual(await t.gate(), { ok: false, reason: 'not_signed_in' });
+    assert.equal(h.cloud.requests.length, n);
+  } finally {
+    await h.stop();
+  }
+});
+
+test('SE19 a GwJwt issued for one account while another signs in is never written into the new account\'s file', async () => {
+  const g = gatedFetch();
+  const h = await harness({ deps: { fetch: g.fetch } });
+  try {
+    await signIn(h);
+    // Both tokens 299 s from expiry: the gate's own gwJwt() issues a new GwJwt, outside any turn.
+    h.clock.ms += (3600 - TOKEN_LEAD_S + 1) * 1000;
+    const jwt = g.hold(/issueGwJwt/, 'response');
+    const gate = h.session.gate();
+    await jwt.seen;
+    toSecondAccount(h);
+    assert.deepEqual(await signIn(h), { signed_in: true });
+    jwt.release();
+    const r = await gate;
+    const b = await rowsOf(h.dir, 'uid-2');
+    assert.equal(b.user_uuid, '99999999-2222-3333-4444-555555555555');
+    const sub = (JSON.parse(Buffer.from(b.gwjwt!.split('.')[1]!, 'base64url').toString('utf8')) as { sub: string }).sub;
+    assert.equal(sub, '99999999-2222-3333-4444-555555555555');
+    assert.equal(h.session.userUuid, '99999999-2222-3333-4444-555555555555');
+    // The call that began on the first account fails, as a closed handle does.
+    assert.deepEqual(r, { ok: false, reason: 'network' });
+  } finally {
+    await h.stop();
+  }
+});
+
+test('SE20 an ID token refreshed for one account while another signs in is never taken into the new account\'s state', async () => {
+  const g = gatedFetch();
+  const h = await harness({ deps: { fetch: g.fetch } });
+  try {
+    await signIn(h);
+    // ID token and GwJwt 299 s from expiry: the gate's own gwJwt() refreshes the ID token, outside any turn.
+    h.clock.ms += (3600 - TOKEN_LEAD_S + 1) * 1000;
+    const token = g.hold(/\/st\/token/, 'response');
+    const gate = h.session.gate();
+    await token.seen;
+    toSecondAccount(h);
+    assert.deepEqual(await signIn(h), { signed_in: true });
+    const after = g.sent.length;
+    token.release();
+    const r = await gate;
+    // The call that began on the first account fails, as a closed handle does.
+    assert.deepEqual(r, { ok: false, reason: 'network' });
+    assert.equal(uidOfIdToken(await h.session.idToken()), 'uid-2');
+    assert.deepEqual(g.sent.slice(after).filter((x) => x.uid !== 'uid-2'), []);
+    // No reload from a wrong loaded refresh token, no second online pass.
+    const n = h.cloud.requests.length;
+    assert.deepEqual(await h.session.gateSession(), { ok: true });
+    assert.equal(h.cloud.requests.length, n);
+    const b = await rowsOf(h.dir, 'uid-2');
+    assert.equal(b.refresh_token, 'refresh-2');
+    assert.equal(h.session.userUuid, '99999999-2222-3333-4444-555555555555');
   } finally {
     await h.stop();
   }

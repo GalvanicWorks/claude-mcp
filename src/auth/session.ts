@@ -11,8 +11,11 @@
 // The session rows live in the account's SQLite file (table "session", 0600);
 // <configDir>/account names that file. Every tool call re-reads the pointer,
 // so a sign-in or sign-out by another connector process is seen at the next
-// call. The GwJwt is cached in SQLite and shared by every process on the
-// account; it and the Firebase ID token are renewed 300 s before expiry, the
+// call. Loads, online passes, sign-in and sign-out run one at a time
+// (#turns); the browser wait of a sign-in is not one of them, so tool calls
+// go on for the account signed in until the new one replaces it. The GwJwt
+// is cached in SQLite and shared by every process on the account; it and the
+// Firebase ID token are renewed 300 s before expiry, the
 // app's lead (galvanic gw_jwt_service.dart:33).
 //
 // Key registration goes through mayRegisterKey (one place for the rule on
@@ -55,8 +58,8 @@ import {
   sha256hex,
   writeAccountPointer,
 } from './paths.js';
-import { runSignIn, type SignInOptions } from './signin.js';
-import { SqliteKeySlots, SqliteSession } from './store.js';
+import { runSignIn, type SignInOptions, type SignInOutcome } from './signin.js';
+import { SqliteKeySlots, SqliteSession, Turns } from './store.js';
 
 /** Token renewal lead: the app's GwJwt lead (galvanic gw_jwt_service.dart:33), one number for both tokens. */
 export const TOKEN_LEAD_S = 300;
@@ -112,6 +115,8 @@ export interface SessionDeps {
   localConnectWaitMs?: number;
   /** W3 C5: the node reply wait (tests); default WRITE_ACK_WAIT_MS. */
   writeAckWaitMs?: number;
+  /** W4 P1: the command tools' waits (tests); called with the app's bound in ms, default that bound. */
+  commandWaitMs?: (appMs: number) => number;
 }
 
 /** gv_sign_in's answer; a key refusal with words for the user (owner_needs_app_key) carries reason and message. */
@@ -154,6 +159,12 @@ export class Session {
   /** The in-flight local load and online pass, shared by concurrent tool calls. */
   #syncing: Promise<void> | null = null;
   #goingOnline: Promise<void> | null = null;
+  /**
+   * One account at a time: every load, online pass, sign-in swap and sign-out runs as one
+   * turn, alone, in call order, so no pass started on one account writes into another's
+   * state or file. Code inside a turn never enters it again (it would wait for itself).
+   */
+  readonly #turns = new Turns();
   /** D14: a line repeated while the cloud does not complete is logged once; recovery is logged. */
   #logged = new Set<string>();
   #failing = false;
@@ -295,7 +306,7 @@ export class Session {
    */
   #syncLocal(): Promise<void> {
     if (this.#syncing === null) {
-      this.#syncing = this.#loadLocal().finally(() => {
+      this.#syncing = this.#turns.run(() => this.#loadLocal()).finally(() => {
         this.#syncing = null;
       });
     }
@@ -344,7 +355,7 @@ export class Session {
   /** The online steps; a Firebase refusal signs out (nothing deleted), no answer leaves it for the next call. */
   #goOnline(): Promise<void> {
     if (this.#goingOnline === null) {
-      this.#goingOnline = this.#onlineSteps().finally(() => {
+      this.#goingOnline = this.#turns.run(() => this.#onlineSteps()).finally(() => {
         this.#goingOnline = null;
       });
     }
@@ -540,32 +551,49 @@ export class Session {
     }
   }
 
+  /**
+   * A call that began on one account's handles (session) and resumed after another account's
+   * were opened (a sign-in or sign-out switched while it waited on the network) writes nothing:
+   * it fails, as a call on a closed handle does. Calls outside the turns (the gate's gwJwt, the
+   * chooser's helpers, gv_select_boat) can be suspended across a switch.
+   */
+  #stillOn(session: SqliteSession): void {
+    if (this.#session !== session) throw new Error('the account changed during the call');
+  }
+
   /** The Firebase ID token, refreshed TOKEN_LEAD_S before expiry. */
   async idToken(): Promise<string> {
     if (this.#id !== null && this.#id.expiresAt - this.#nowS() >= TOKEN_LEAD_S) return this.#id.token;
-    if (this.#session === null) throw new FirebaseRefusal('not_signed_in');
-    const rows = await this.#session.all();
+    const session = this.#session;
+    if (session === null) throw new FirebaseRefusal('not_signed_in');
+    const rows = await session.all();
     if (rows.refresh_token === undefined || rows.api_key === undefined) throw new FirebaseRefusal('not_signed_in');
     const t = await refreshIdToken(this.runtime.endpoints.secureToken, rows.api_key, rows.refresh_token, this.#rest());
+    this.#stillOn(session);
     this.#id = { token: t.idToken, expiresAt: this.#nowS() + t.expiresIn };
-    if (t.refreshToken !== rows.refresh_token) await this.#session.set({ refresh_token: t.refreshToken });
+    if (t.refreshToken !== rows.refresh_token) await session.set({ refresh_token: t.refreshToken });
+    this.#stillOn(session);
     this.#loadedRefresh = t.refreshToken;
     return t.idToken;
   }
 
   /** The GwJwt: the stored one while TOKEN_LEAD_S or more from expiry, else (or fresh) a new one. */
   async gwJwt(o: { fresh?: boolean } = {}): Promise<string> {
-    if (this.#session === null) throw new FirebaseRefusal('not_signed_in');
+    const session = this.#session;
+    if (session === null) throw new FirebaseRefusal('not_signed_in');
     if (o.fresh !== true) {
-      const rows = await this.#session.all();
+      const rows = await session.all();
       const exp = Number(rows.gwjwt_expires_at);
       if (rows.gwjwt !== undefined && Number.isFinite(exp) && exp - this.#nowS() >= TOKEN_LEAD_S) {
+        this.#stillOn(session);
         if (rows.user_uuid !== undefined) this.#userUuid = rows.user_uuid;
         return rows.gwjwt;
       }
     }
     const a = await issueGwJwt(this.#cloud(), await this.idToken());
-    await this.#session.set({ gwjwt: a.token, gwjwt_expires_at: String(a.expires_at), user_uuid: a.user_uuid });
+    this.#stillOn(session);
+    await session.set({ gwjwt: a.token, gwjwt_expires_at: String(a.expires_at), user_uuid: a.user_uuid });
+    this.#stillOn(session);
     this.#userUuid = a.user_uuid;
     return a.token;
   }
@@ -609,12 +637,30 @@ export class Session {
       this.lastReason = out.reason;
       return { signed_in: false, reason: out.reason };
     }
-    this.#reset();
+    return this.#turns.run(() => this.#takeAccount(out));
+  }
+
+  /**
+   * The account swap of gv_sign_in and its online steps, one turn. The new account file is
+   * prepared on its own handles first; the switch itself is synchronous, so a tool call never
+   * sees half an account.
+   */
+  async #takeAccount(out: Extract<SignInOutcome, { signedIn: true }>): Promise<SignInAnswer> {
     const stem = sha256hex(out.uid);
     const file = accountFileOfStem(this.dir, stem);
-    this.#session = await SqliteSession.open(file);
-    this.#slots = await SqliteKeySlots.open(file);
-    await this.#session.set({ firebase_uid: out.uid, refresh_token: out.refreshToken, api_key: out.apiKey });
+    const session = await SqliteSession.open(file);
+    let slots: SqliteKeySlots | null = null;
+    try {
+      slots = await SqliteKeySlots.open(file);
+      await session.set({ firebase_uid: out.uid, refresh_token: out.refreshToken, api_key: out.apiKey });
+    } catch (e) {
+      session.close();
+      slots?.close();
+      throw e;
+    }
+    this.#reset();
+    this.#session = session;
+    this.#slots = slots;
     writeAccountPointer(this.dir, stem);
     this.#stem = stem;
     this.#uid = out.uid;
@@ -647,13 +693,16 @@ export class Session {
   /** Design D8: close the transport, discard the key, delete the session rows and the pointer. No cloud call. */
   async signOut(): Promise<void> {
     await this.#afterResume();
-    await this.#syncLocal();
-    this.transport.clearAll();
-    if (this.#uid !== null && this.#slots !== null) await this.#store().discard(this.#uid);
-    await this.#session?.clear();
-    if (readAccountPointer(this.dir) === this.#stem) clearAccountPointer(this.dir);
-    this.#reset();
-    this.lastReason = null;
+    // One turn; #loadLocal directly (#syncLocal would enter the turns from inside one).
+    await this.#turns.run(async () => {
+      await this.#loadLocal();
+      this.transport.clearAll();
+      if (this.#uid !== null && this.#slots !== null) await this.#store().discard(this.#uid);
+      await this.#session?.clear();
+      if (readAccountPointer(this.dir) === this.#stem) clearAccountPointer(this.dir);
+      this.#reset();
+      this.lastReason = null;
+    });
   }
 
   /** gv_select_boat: store, re-issue the GwJwt, clear the boat's refusal (the user's way back, D10). No dial. */

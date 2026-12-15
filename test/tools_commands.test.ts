@@ -19,7 +19,8 @@ const EPOCH = '0f1e2d3c-4b5a-4968-8776-655443322110';
 let h: Harness;
 
 beforeEach(async () => {
-  h = await harness();
+  // W4 P1: the command tools' waits shortened (the app's bound is asked for, 200 ms is waited).
+  h = await harness({ deps: { commandWaitMs: () => 200 } });
 });
 
 function scriptRecord(o: { kid: string; enforcement?: string }): void {
@@ -75,19 +76,23 @@ test('CT2 end to end: unsigned byte-exact, MQTT signed and verified, REST with X
     [`gw/v1/galvanicvoice/${V}/cmd`, '{"command":"check_update"}', 1, false],
   ]);
 
-  // An owner-or-captain door: signed; the Voice answers a counter refusal, which raises the counter.
+  // An owner-or-captain door: signed; the Voice answers a counter refusal, which raises the counter,
+  // then its param/resp for the rid (W4 P1: a held reply row, answered on the first send).
   h.relay.broker.onPublish = (p) => {
     if (!p.topic.endsWith('/param/set')) return;
-    const j = JSON.parse(p.payload.toString()) as { gw_auth: { a_kid: string; a_ctr: number } };
+    const j = JSON.parse(p.payload.toString()) as { rid: string; gw_auth: { a_kid: string; a_ctr: number } };
     h.relay.broker.publish(
       `gw/v1/galvanicvoice/${V}/authz/refusal`,
       JSON.stringify({ door: 'param/set', reason: 'counter', kid: j.gw_auth.a_kid, ctr: j.gw_auth.a_ctr, hw: 90, shadow: true }),
     );
+    h.relay.broker.publish(`gw/v1/galvanicvoice/${V}/param/resp`, JSON.stringify({ rid: j.rid, results: { 'led.full_dark': { r: 'applied', v: true } } }));
   };
   const b = await call(m.client, 'voice_param_set', { voice: 'GW-GV-2622-0002', key: 'led.full_dark', value: true });
   assert.equal(b.isError, false, JSON.stringify(b.s));
   assert.equal(b.s['signed'], true);
   assert.equal((b.s['refusal'] as { shadow_refusal: boolean }).shadow_refusal, true);
+  assert.equal(b.s['attempts'], 1);
+  assert.equal((b.s['reply'] as { payload: { rid: string } }[])[0]!.payload.rid, (JSON.parse(h.relay.broker.published.at(-1)!.payload.toString()) as { rid: string }).rid);
   const pb = h.relay.broker.published.at(-1)!;
   assert.equal(pb.topic, `gw/v1/galvanicvoice/${V}/param/set`);
   const text = pb.payload.toString();

@@ -41,7 +41,7 @@ export class SqliteKeySlots implements KeySlots {
   #remove: StatementSync | null = null;
   // One transaction at a time on this connection (a COMMIT that meets
   // SQLITE_BUSY yields, and another call must not BEGIN meanwhile).
-  #tail: Promise<unknown> = Promise.resolve();
+  readonly #turns = new Turns();
 
   private constructor(db: DatabaseSync) {
     this.#db = db;
@@ -73,9 +73,7 @@ export class SqliteKeySlots implements KeySlots {
   }
 
   atomically<T>(fn: () => T): Promise<T> {
-    const run = this.#tail.then(() => this.#transaction(fn));
-    this.#tail = run.catch(() => undefined);
-    return run;
+    return this.#turns.run(() => this.#transaction(fn));
   }
 
   close(): void {
@@ -144,6 +142,16 @@ export async function immediateTransaction<T>(db: DatabaseSync, fn: () => T): Pr
   }
 }
 
+/** Runs functions one at a time, in call order; a failure does not stop the next. */
+export class Turns {
+  #tail: Promise<unknown> = Promise.resolve();
+  run<T>(fn: () => T | Promise<T>): Promise<T> {
+    const r = this.#tail.then(fn);
+    this.#tail = r.catch(() => undefined);
+    return r;
+  }
+}
+
 // The session of the signed-in account (W2 design D7, §1.5): a key/value
 // table "session" in the same account file as the key slots. Keys are
 // append-only; a reader ignores keys it does not know. Opening an existing
@@ -167,7 +175,7 @@ export type SessionKey = (typeof SESSION_KEYS)[number];
 
 export class SqliteSession {
   readonly #db: DatabaseSync;
-  #tail: Promise<unknown> = Promise.resolve();
+  readonly #turns = new Turns();
 
   private constructor(db: DatabaseSync) {
     this.#db = db;
@@ -222,8 +230,6 @@ export class SqliteSession {
   }
 
   #atomically<T>(fn: () => T): Promise<T> {
-    const run = this.#tail.then(() => immediateTransaction(this.#db, fn));
-    this.#tail = run.catch(() => undefined);
-    return run;
+    return this.#turns.run(() => immediateTransaction(this.#db, fn));
   }
 }

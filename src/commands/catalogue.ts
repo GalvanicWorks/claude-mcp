@@ -17,7 +17,9 @@
 
 import * as z from 'zod';
 
+import { topicMatches } from '../boat/cache.js';
 import { crewEncode, type DartValue, dartJsonEncode, dbl, fromJs } from '../write/dart_json.js';
+import { WRITE_ACK_WAIT_MS } from '../write/send.js';
 
 const APP = 'galvanic/lib/core/services';
 
@@ -54,6 +56,39 @@ export interface RestOut {
 }
 export type Refused = { reason: string; body?: string };
 
+/** The answer the app waits for after this publish (W4 P1), matched as the app matches it. */
+export interface Reply {
+  /** The app's own subscription filters for it (mqtt_subscription_manager.dart, cited per row). */
+  filters: readonly string[];
+  /** The app's matcher; payload is decodePayload of the bytes. */
+  ours(m: { topic: string; payload: unknown }): boolean;
+  /** The answer is complete with these parts' payloads; absent = the first part. */
+  done?(payloads: readonly unknown[]): boolean;
+  /** One part per key: a later part with the same key replaces the earlier in its place; null or absent = a part of its own. */
+  part?(payload: unknown): unknown;
+  /** The app's bound, ms (one wait), or the held-write schedule. */
+  wait: { ms: number } | 'held';
+}
+
+// The app's bounds for the answers (W4 P1). WRITE_ACK_WAIT_MS (src/write/send.ts) is the
+// confirmed senders' 5 s, mqtt_service.dart:2580, :2613, :2651, :2691.
+/** held_write_controller.dart:151 ackTimeout, :154 maxBackoff, :157 maxAttempts (ParamWriter param_writer.dart:157-159). */
+export const HELD_ACK_TIMEOUT_MS = 4000;
+export const HELD_MAX_BACKOFF_MS = 32000;
+export const HELD_MAX_ATTEMPTS = 6;
+/** held_write_controller.dart:250-254 _backoff (param_writer.dart:276-278): the wait after send n. */
+export const heldBackoffMs = (attempt: number): number => Math.min(HELD_ACK_TIMEOUT_MS * 2 ** (attempt - 1), HELD_MAX_BACKOFF_MS);
+const LOG_TAIL_WAIT_MS = 8000; // log_config.dart:29 kDeviceLogTimeout
+const DEVICE_COMMAND_WAIT_MS = 10000; // wifi_handler.dart:556 _sendDeviceCommand default
+const WIFI_CHANGE_WAIT_MS = 95000; // wifi_handler.dart:45 kWifiChangeReplyTimeout (90 + 5 s)
+const BRACELET_RESULT_WAIT_MS = 40000; // mqtt_service.dart:2782 awaitBraceletResult default (bracelet_handler.dart:157)
+/** The bracelet commands the app awaits a result of: braceletBuzz 'BUZZ', braceletAlarm 'ALARM' (mqtt_device_commands.dart:448-453). */
+const BRACELET_WAITED: ReadonlySet<string> = new Set(['BUZZ', 'ALARM']);
+const BRACELET_REGISTER_WAIT_MS = 30000; // add_pulse_screen.dart:917
+const BRACELET_UNREGISTER_WAIT_MS = 10000; // mqtt_pulses_mirror_service.dart:119 _kUnregisterTimeout
+const VOICE_REGISTER_WAIT_MS = 8000; // device_actions.dart:235
+const VOICE_UNREGISTER_WAIT_MS = 10000; // device_actions.dart:996 kVoiceUnregisterAnswerBound
+
 export interface MqttRow {
   tool: string;
   kind: 'mqtt';
@@ -66,6 +101,11 @@ export interface MqttRow {
   /** Topics the build reads (BuildCtx.last), subscribed for the session. */
   reads?(a: Record<string, unknown>): string[];
   build(a: Record<string, unknown>, c: BuildCtx): MqttOut | Refused;
+  /**
+   * The answer the app waits for (W4 P1), or null. body is JSON.parse of the built (unsigned)
+   * payload, null when only the filters are read (before the session).
+   */
+  reply?(a: Record<string, unknown>, body: unknown): Reply | null;
 }
 export interface RestRow {
   tool: string;
@@ -151,6 +191,31 @@ function reportedChannel(c: BuildCtx, voice: string): string | null {
 
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+// The answers' matchers (W4 P1), as the app matches them.
+/** Topic level i, lower-cased (the app keys the Voice lower-case: config_response_handler.dart:70-74, mqtt_service.dart:1813-1815). */
+const topicLevel = (topic: string, i: number): string => (topic.split('/')[i] ?? '').toLowerCase();
+const member = (p: unknown, k: string): unknown => (isObj(p) ? p[k] : undefined);
+const fromVoice =
+  (voice: string, i: number) =>
+  (m: { topic: string }): boolean =>
+    topicLevel(m.topic, i) === voice.toLowerCase();
+/** mqtt_pulses_mirror_service.dart:724-725. */
+const macKey = (m: unknown): string | null => (typeof m === 'string' ? m.toUpperCase().replaceAll('-', ':') : null);
+const lower = (v: unknown): string | null => (typeof v === 'string' ? v.toLowerCase() : null);
+const CMD_RESPONSE = 'gw/v1/+/cmd/response'; // mqtt_subscription_manager.dart:238
+/** A /cmd verb's cmd/response (wifi_handler.dart:399-406): command = verb, from the Voice unless any. */
+const cmdReply = (voice: string, command: string, ms: number | 'held', any = false): Reply => ({
+  filters: [CMD_RESPONSE],
+  ours: (m) => member(m.payload, 'command') === command && (any || fromVoice(voice, 2)(m)),
+  wait: ms === 'held' ? 'held' : { ms },
+});
+/** One reply on filter from the call's Voice at topic level i, within ms; a JSON object, as the app's handlers (config_response_handler.dart:68-69, alert_ack_response_handler.dart:86-87). */
+const voiceReply = (filter: string, voice: string, i: number, ms: number): Reply => ({
+  filters: [filter],
+  ours: (m) => isObj(m.payload) && fromVoice(voice, i)(m),
+  wait: { ms },
+});
+
 /**
  * Null when devices is one of the two lists the app's owner paths build from the boat's retained
  * gw/v1/config/fleet list (both with app_push), else why not:
@@ -206,6 +271,8 @@ export function ownerFleetList(devices: Record<string, unknown>[], appPush: bool
 interface Verb {
   args: z.ZodObject<z.ZodRawShape>;
   members(a: Record<string, unknown>, voice: string, c: BuildCtx): [string, DartValue | undefined][];
+  /** The answer the app waits for (W4 P1); absent = none. */
+  reply?(voice: string, body: unknown): Reply;
 }
 
 const none: Verb = { args: z.object({}).strict(), members: () => [] };
@@ -224,6 +291,8 @@ export const VERBS: Readonly<Record<string, Verb>> = {
       ['percent', a['percent'] as number],
       ['announce', (a['announce'] as boolean | undefined) ?? false],
     ],
+    // Held, HeldConfirm.ack (mqtt_volume_controller.dart:87): only a status success confirms (:91-98).
+    reply: (voice) => ({ ...cmdReply(voice, 'set_volume', 'held'), done: (ps) => ps.some((p) => member(p, 'status') === 'success') }),
   },
   // :228 sendSetBoat.
   set_boat: {
@@ -263,13 +332,24 @@ export const VERBS: Readonly<Record<string, Verb>> = {
   },
   // wifi_handler.dart:609 scan, :617 change, :630 change_boat, :642 seal, :672 key, :681 change,
   // :686 forget, :695 list_saved, :702 set_order, :708 forget_ssid, :713 switch, :719 ap_mode.
-  wifi_scan: none,
+  // Each is answered on cmd/response by the Voice it is sent to (wifi_handler.dart:399-406), within
+  // _sendDeviceCommand's 10 s (:556), 95 s for wifi_change and wifi_change_boat (:45, :623-633).
+  // wifi_scan: any Voice's wifi/networks list also ends it (:512-530; mqtt_subscription_manager.dart:239).
+  wifi_scan: {
+    ...none,
+    reply: (voice) => ({
+      filters: ['gw/v1/+/wifi/networks', CMD_RESPONSE],
+      ours: (m) => topicMatches('gw/v1/+/wifi/networks', m.topic) || cmdReply(voice, 'wifi_scan', DEVICE_COMMAND_WAIT_MS).ours(m),
+      wait: { ms: DEVICE_COMMAND_WAIT_MS },
+    }),
+  },
   wifi_change: {
     args: z.object({ ssid, psk: z.string() }).strict(),
     members: (a) => [
       ['ssid', s(a, 'ssid')],
       ['psk', s(a, 'psk')],
     ],
+    reply: (voice) => cmdReply(voice, 'wifi_change', WIFI_CHANGE_WAIT_MS),
   },
   wifi_change_boat: {
     args: z.object({ ssid, psk: z.string() }).strict(),
@@ -277,6 +357,7 @@ export const VERBS: Readonly<Record<string, Verb>> = {
       ['ssid', s(a, 'ssid')],
       ['psk', s(a, 'psk')],
     ],
+    reply: (voice) => cmdReply(voice, 'wifi_change_boat', WIFI_CHANGE_WAIT_MS),
   },
   wifi_seal_boat_network: {
     args: z.object({ for: z.string(), cert: z.string(), key: z.string() }).strict(),
@@ -285,24 +366,36 @@ export const VERBS: Readonly<Record<string, Verb>> = {
       ['cert', s(a, 'cert')],
       ['key', s(a, 'key')],
     ],
+    reply: (voice) => cmdReply(voice, 'wifi_seal_boat_network', DEVICE_COMMAND_WAIT_MS),
   },
-  wifi_ap_password_key: none,
+  wifi_ap_password_key: { ...none, reply: (voice) => cmdReply(voice, 'wifi_ap_password_key', DEVICE_COMMAND_WAIT_MS) },
   wifi_ap_password_change: {
     args: z.object({ sealed: z.string() }).strict(),
     members: (a) => [['sealed', s(a, 'sealed')]],
+    reply: (voice) => cmdReply(voice, 'wifi_ap_password_change', DEVICE_COMMAND_WAIT_MS),
   },
-  wifi_forget: none,
-  wifi_list_saved: none,
+  wifi_forget: { ...none, reply: (voice) => cmdReply(voice, 'wifi_forget', DEVICE_COMMAND_WAIT_MS) },
+  wifi_list_saved: { ...none, reply: (voice) => cmdReply(voice, 'wifi_list_saved', DEVICE_COMMAND_WAIT_MS) },
   wifi_set_order: {
     args: z.object({ ssids: z.array(z.string()) }).strict(),
     members: (a) => [['ssids', a['ssids'] as string[]]],
+    reply: (voice) => cmdReply(voice, 'wifi_set_order', DEVICE_COMMAND_WAIT_MS),
   },
-  wifi_forget_ssid: { args: z.object({ ssid }).strict(), members: (a) => [['ssid', s(a, 'ssid')]] },
-  wifi_switch: { args: z.object({ ssid }).strict(), members: (a) => [['ssid', s(a, 'ssid')]] },
-  // :719 sendApMode({enable = true}).
+  wifi_forget_ssid: {
+    args: z.object({ ssid }).strict(),
+    members: (a) => [['ssid', s(a, 'ssid')]],
+    reply: (voice) => cmdReply(voice, 'wifi_forget_ssid', DEVICE_COMMAND_WAIT_MS),
+  },
+  wifi_switch: {
+    args: z.object({ ssid }).strict(),
+    members: (a) => [['ssid', s(a, 'ssid')]],
+    reply: (voice) => cmdReply(voice, 'wifi_switch', DEVICE_COMMAND_WAIT_MS),
+  },
+  // :719 sendApMode({enable = true}), sent with no target: any Voice's answer ends it (:309-313, :402-406).
   wifi_ap_mode: {
     args: z.object({ enable: z.boolean().optional() }).strict(),
     members: (a) => [['enable', (a['enable'] as boolean | undefined) ?? true]],
+    reply: (voice) => cmdReply(voice, 'wifi_ap_mode', DEVICE_COMMAND_WAIT_MS, true),
   },
 };
 
@@ -405,7 +498,10 @@ export const CATALOGUE: readonly Row[] = [
     tool: 'voice_command',
     kind: 'mqtt',
     description:
-      'Send a command to one Galvanic Voice, as the app does (gw/v1/galvanicvoice/<voice>/cmd). verb and args as the app sends them.',
+      'Send a command to one Galvanic Voice, as the app does (gw/v1/galvanicvoice/<voice>/cmd). verb and args as the app sends them. ' +
+      "set_volume is sent again as the app does when unconfirmed (after 4, 8, 16, 32, 32 s; up to 6 sends, no_reply 32 s after the last) and returns the Voice's cmd/response; " +
+      'wifi_change and wifi_change_boat wait up to 95 s, the other wifi verbs up to 10 s, for the cmd/response (wifi_scan also for a wifi/networks list), and return it, or no_reply. ' +
+      'Other verbs return once sent; update_boat is answered on gw/v1/<voice>/cmd/response with its plan_id, which the app awaits with no time limit.',
     input: z.object({ voice: level, verb: z.enum(verbNames), args: map.optional() }),
     build(a, c) {
       const verb = VERBS[s(a, 'verb')]!;
@@ -414,19 +510,31 @@ export const CATALOGUE: readonly Row[] = [
       const voice = s(a, 'voice');
       return json(`gw/v1/galvanicvoice/${voice}/cmd`, om(['command', s(a, 'verb')], ...verb.members(p.data, voice, c)));
     },
+    reply(a, body) {
+      const verb = VERBS[String(a['verb'])];
+      if (verb?.reply === undefined || !verb.args.safeParse(a['args'] ?? {}).success) return null;
+      return verb.reply(s(a, 'voice'), body);
+    },
   },
   {
     tool: 'voice_config_set',
     kind: 'mqtt',
-    description: "Write config keys on a Voice (…/config/set), as the app's captain and vessel settings do.",
+    description:
+      "Write config keys on a Voice (…/config/set), as the app's captain and vessel settings do. " +
+      "Waits up to 5 s, as the app, for the Voice's …/config/resp and returns it as received, or no_reply. " +
+      'config/resp comes from the network service only: a key another service applies is answered "No valid fields found" even when applied.',
     // mqtt_device_commands.dart:281 sendCaptainConfigUpdate (+ :236 location, :363 ignore rule, :401 source).
     input: z.object({ voice: level, changes: map }),
     build: (a) => json(`gw/v1/galvanicvoice/${s(a, 'voice')}/config/set`, fromJs(a['changes'])),
+    // mqtt_subscription_manager.dart:310; config_response_handler.dart:74, mqtt_service.dart:2580-2585.
+    reply: (a) => voiceReply('gw/v1/galvanicvoice/+/config/resp', s(a, 'voice'), 3, WRITE_ACK_WAIT_MS),
   },
   {
     tool: 'voice_param_set',
     kind: 'mqtt',
-    description: 'Set one registered Voice parameter (…/param/set), as the app\'s ParamWriter does.',
+    description:
+      "Set one registered Voice parameter (…/param/set), as the app's ParamWriter does. " +
+      "Sent again as the app does when unanswered (same rid, after 4, 8, 16, 32, 32 s; up to 6 sends, no_reply 32 s after the last), and returns the Voice's …/param/resp.",
     // param_writer.dart:245-249 {"rid","set":{key:value}}; mqtt_service.dart:466-472, Voice lower-cased (:204).
     input: z.object({ voice: level, key: z.enum(PARAM_KEYS), value: z.boolean() }),
     build: (a, c) =>
@@ -434,6 +542,13 @@ export const CATALOGUE: readonly Row[] = [
         `gw/v1/galvanicvoice/${s(a, 'voice').toLowerCase()}/param/set`,
         om(['rid', c.v.at('rid', () => c.uuid())], ['set', om([s(a, 'key'), a['value'] as boolean])]),
       ),
+    // mqtt_subscription_manager.dart:324; param_writer.dart:296-307: this Voice, this rid, a result for the key.
+    reply: (a, body) => ({
+      filters: ['gw/v1/galvanicvoice/+/param/resp'],
+      ours: (m) =>
+        fromVoice(s(a, 'voice'), 3)(m) && member(m.payload, 'rid') === member(body, 'rid') && isObj(member(member(m.payload, 'results'), s(a, 'key'))),
+      wait: 'held',
+    }),
   },
   {
     tool: 'voice_time_set',
@@ -452,7 +567,8 @@ export const CATALOGUE: readonly Row[] = [
   {
     tool: 'captain_settings_set',
     kind: 'mqtt',
-    description: 'Change the captain on the master (…/settings/captain/set), as the app does.',
+    description:
+      "Change the captain on the master (…/settings/captain/set), as the app does. Waits up to 5 s, as the app, for the …/settings/captain/set/response carrying its req_id and returns it as received, or no_reply.",
     // mqtt_device_commands.dart:316-343; req_id = by_uid + "_" + microseconds (mqtt_service.dart:2685); Voice lower-cased (:2691).
     input: z.object({ voice: level, op: z.string(), by_uid: z.string(), captain_uid: z.string().optional(), captain_name: z.string().optional() }),
     build: (a, c) =>
@@ -466,6 +582,12 @@ export const CATALOGUE: readonly Row[] = [
           ['req_id', c.v.at('req_id', () => `${s(a, 'by_uid')}_${c.now() * 1000}`)],
         ),
       ),
+    // mqtt_subscription_manager.dart:297; mqtt_service.dart:2691-2696: this req_id, any Voice.
+    reply: (_a, body) => ({
+      filters: ['gw/v1/galvanicvoice/+/settings/captain/set/response'],
+      ours: (m) => member(m.payload, 'req_id') === member(body, 'req_id'),
+      wait: { ms: WRITE_ACK_WAIT_MS },
+    }),
   },
   {
     tool: 'person_keys_deliver',
@@ -479,7 +601,8 @@ export const CATALOGUE: readonly Row[] = [
     tool: 'boat_record_deliver',
     kind: 'mqtt',
     record: true,
-    description: "Hand the boat's signed Boat Record, as the cloud serves it, to a Voice (…/boat_record/deliver).",
+    description:
+      "Hand the boat's signed Boat Record, as the cloud serves it, to a Voice (…/boat_record/deliver). Returns once sent. The Voice reports the outcome on its own broker (…/boat_record/result), not retained.",
     // mqtt_service.dart:2216-2223: the record's exact text, QoS 1.
     input: z.object({ voice: level }),
     build(a, c) {
@@ -491,7 +614,8 @@ export const CATALOGUE: readonly Row[] = [
   {
     tool: 'voice_messages_set',
     kind: 'mqtt',
-    description: "Write the captain's Voice-message switches on the master (…/voice_messages/set), as the app does.",
+    description:
+      "Write the captain's Voice-message switches on the master (…/voice_messages/set), as the app does. Waits up to 5 s, as the app, for the Voice's …/voice_messages/resp carrying its rid and returns it as received, or no_reply.",
     // mqtt_service.dart:2639-2650; voice_messages.dart:535-572 (until_ms only with off_until).
     input: z.object({
       voice: level,
@@ -522,11 +646,19 @@ export const CATALOGUE: readonly Row[] = [
           ],
         ),
       ),
+    // mqtt_subscription_manager.dart:340; mqtt_service.dart:2651-2656: this Voice, this rid.
+    reply: (a, body) => ({
+      filters: ['gw/v1/galvanicvoice/+/voice_messages/resp'],
+      ours: (m) => fromVoice(s(a, 'voice'), 3)(m) && member(m.payload, 'rid') === member(body, 'rid'),
+      wait: { ms: WRITE_ACK_WAIT_MS },
+    }),
   },
   {
     tool: 'logs_tail',
     kind: 'mqtt',
-    description: "Ask a Voice for its log of the last window_s seconds (…/logs/tail/request), as the app's support log does.",
+    description:
+      "Ask a Voice for its log of the last window_s seconds (…/logs/tail/request), as the app's support log does. " +
+      "Waits up to 8 s, as the app, for every part of the Voice's …/logs/tail/response carrying its request_id and returns the parts as received, or no_reply with the parts received.",
     // mqtt_device_commands.dart:763-777; timestamps in epoch seconds.
     input: z.object({ voice: level, window_s: z.number().int().positive() }),
     build(a, c) {
@@ -541,11 +673,29 @@ export const CATALOGUE: readonly Row[] = [
         ),
       );
     },
+    // mqtt_subscription_manager.dart:412; mqtt_service.dart:2088-2117: this request_id, any Voice;
+    // complete on a status "error" part, or once `total` (of the first part, default 1) distinct
+    // `seq` (default 0) have landed (_LogReassembly.isComplete :130).
+    reply: (_a, body) => ({
+      filters: ['gw/v1/galvanicvoice/+/logs/tail/response'],
+      ours: (m) => member(m.payload, 'request_id') === member(body, 'request_id'),
+      done: (ps) => {
+        if (ps.some((p) => member(p, 'status') === 'error')) return true;
+        const num = (v: unknown, d: number): number => (typeof v === 'number' ? Math.trunc(v) : d);
+        const total = num(member(ps[0], 'total'), 1);
+        return new Set(ps.map((p) => num(member(p, 'seq'), 0))).size >= total;
+      },
+      // :2108 reassembly.chunks[seq] = log: one chunk per seq, a redelivery replaces it; the error part is its own.
+      part: (p) => (member(p, 'status') === 'error' ? null : typeof member(p, 'seq') === 'number' ? Math.trunc(member(p, 'seq') as number) : 0),
+      wait: { ms: LOG_TAIL_WAIT_MS },
+    }),
   },
   {
     tool: 'telemetry_history_request',
     kind: 'mqtt',
-    description: 'Ask a Voice for a telemetry history (wind, bracelet, system_metrics, alerts), as the app does.',
+    description:
+      'Ask a Voice for a telemetry history (wind, bracelet, system_metrics, alerts), as the app does. ' +
+      'Returns once sent. The Voice answers on gw/v1/galvanicvoice/<voice>/telemetry/<kind>/history/response, not retained, and only when from > 0 and to > from (firmware mqtt_publisher.cpp:602-609): the bracelet, system_metrics and alerts requests, built as the app builds them, carry from_ts/to_ts and are not answered. The app reads these histories over REST (history_telemetry).',
     // mqtt_device_commands.dart:713 wind, :728 bracelet, :742 system_metrics, :806 alerts; defaults theirs.
     input: z.object({
       voice: level,
@@ -663,7 +813,8 @@ export const CATALOGUE: readonly Row[] = [
   {
     tool: 'nmea_inventory_get',
     kind: 'mqtt',
-    description: 'Ask a Voice to publish its NMEA PGN inventory (gw/v1/<voice>/nmea/inventory/get).',
+    description:
+      'Ask a Voice to publish its NMEA PGN inventory (gw/v1/<voice>/nmea/inventory/get). Returns once sent. The Voice publishes the inventory retained on gw/v1/<voice>/status/nmea/pgn_inventory; read it with boat_topic.',
     // mqtt_device_commands.dart:799-803.
     input: z.object({ voice: level }),
     build: (a) => json(`gw/v1/${s(a, 'voice')}/nmea/inventory/get`, om()),
@@ -671,7 +822,8 @@ export const CATALOGUE: readonly Row[] = [
   {
     tool: 'nmea_sources_get',
     kind: 'mqtt',
-    description: "Ask the master's NMEA service for the live instrument-source state (…/nmea/sources/get).",
+    description:
+      "Ask the master's NMEA service for the live instrument-source state (…/nmea/sources/get). Returns once sent. The Voice answers on gw/v1/galvanicvoice/<voice>/nmea/sources, not retained.",
     // mqtt_device_commands.dart:423-424.
     input: z.object({ voice: level }),
     build: (a) => json(`gw/v1/galvanicvoice/${s(a, 'voice')}/nmea/sources/get`, om()),
@@ -679,7 +831,8 @@ export const CATALOGUE: readonly Row[] = [
   {
     tool: 'alert_acknowledge',
     kind: 'mqtt',
-    description: 'Acknowledge one standing alert on the master (gw/v1/<voice>/alerts/app_ack), as the app does.',
+    description:
+      "Acknowledge one standing alert on the master (gw/v1/<voice>/alerts/app_ack), as the app does. Waits up to 5 s, as the app, for the Voice's …/alerts/app_ack/resp and returns it as received, or no_reply.",
     // mqtt_device_commands.dart:292-311.
     input: z.object({ voice: level, code: z.string(), by: z.string(), role: z.string(), uid: z.string().optional() }),
     build: (a, c) =>
@@ -693,20 +846,34 @@ export const CATALOGUE: readonly Row[] = [
           ['ts', c.v.at('ts', () => c.now())],
         ),
       ),
+    // mqtt_subscription_manager.dart:320; alert_ack_response_handler.dart:93-97, mqtt_service.dart:2613-2618.
+    reply: (a) => voiceReply('gw/v1/+/alerts/app_ack/resp', s(a, 'voice'), 2, WRITE_ACK_WAIT_MS),
   },
   {
     tool: 'bracelet_command',
     kind: 'mqtt',
-    description: 'A command to one Pulse bracelet (gw/v1/bracelet/<mac>/command): PAIR, BUZZ, ALARM, BUZZ_ALARM, STOP…',
+    description:
+      "A command to one Pulse bracelet (gw/v1/bracelet/<mac>/command): PAIR, BUZZ, ALARM, BUZZ_ALARM, STOP… BUZZ and ALARM wait up to 40 s, as the app, for the bracelet's gw/v1/bracelet/<mac>/result and return it as received, or no_reply; other commands return once sent, as the app (the Voice answers STOP and BUZZ_ALARM on the same topic, PAIR not at all).",
     // mqtt_device_commands.dart:439-440: durationMs = 2000 by default.
     input: z.object({ mac: level, command: z.string(), duration_ms: z.number().int().optional() }),
     build: (a) =>
       json(`gw/v1/bracelet/${s(a, 'mac')}/command`, om(['type', s(a, 'command')], ['duration_ms', opt<number>(a, 'duration_ms') ?? 2000])),
+    // mqtt_subscription_manager.dart:283; bracelet_handler.dart:194-210: the mac level as given. The app
+    // waits only after BUZZ and ALARM (device_detail_screen.dart:786-787, :825-826; mqtt_device_commands.dart:448-453).
+    reply: (a) =>
+      BRACELET_WAITED.has(s(a, 'command'))
+        ? {
+            filters: ['gw/v1/bracelet/+/result'],
+            ours: (m) => (m.topic.split('/')[3] ?? '') === s(a, 'mac'),
+            wait: { ms: BRACELET_RESULT_WAIT_MS },
+          }
+        : null,
   },
   {
     tool: 'bracelet_list',
     kind: 'mqtt',
-    description: 'Ask the master for its registered Pulse bracelets (…/bracelet/list/request).',
+    description:
+      'Ask the master for its registered Pulse bracelets (…/bracelet/list/request). Returns once sent. The master answers on …/bracelet/list/response, not retained.',
     // commissioning_handler.dart:589-591, QoS 0 (mqtt_service.dart _publishWithResult).
     input: z.object({ voice: level }),
     build: (a) => json(`gw/v1/galvanicvoice/${s(a, 'voice')}/bracelet/list/request`, om(), 0),
@@ -714,7 +881,8 @@ export const CATALOGUE: readonly Row[] = [
   {
     tool: 'bracelet_register',
     kind: 'mqtt',
-    description: 'Register a Pulse bracelet with the master (…/bracelet/register).',
+    description:
+      "Register a Pulse bracelet with the master (…/bracelet/register). Waits up to 30 s, as the app, for the master's …/bracelet/register/response for this mac and returns it as received, or no_reply.",
     // commissioning_handler.dart:602-609, :151-162 (QoS 0).
     input: z.object({ voice: level, mac: z.string(), serial: z.string() }),
     build: (a, c) =>
@@ -723,20 +891,36 @@ export const CATALOGUE: readonly Row[] = [
         om(['mac', s(a, 'mac')], ['serial', s(a, 'serial')], ['registered_at', c.v.at('registered_at', () => nowIso(c.now()))]),
         0,
       ),
+    // mqtt_subscription_manager.dart:284; add_pulse_screen.dart:864: the mac compared lower-cased.
+    reply: (a) => ({
+      filters: ['gw/v1/galvanicvoice/+/bracelet/register/response'],
+      ours: (m) => lower(member(m.payload, 'mac')) === lower(a['mac']),
+      wait: { ms: BRACELET_REGISTER_WAIT_MS },
+    }),
   },
   {
     tool: 'bracelet_unregister',
     kind: 'mqtt',
-    description: 'Unregister a Pulse bracelet from the master (…/bracelet/unregister).',
+    description:
+      "Unregister a Pulse bracelet from the master (…/bracelet/unregister). Waits up to 10 s, as the app, for the master's …/bracelet/unregister/response for this mac and returns it as received, or no_reply.",
     // commissioning_handler.dart:612-615.
     input: z.object({ voice: level, mac: z.string() }),
     build: (a) => json(`gw/v1/galvanicvoice/${s(a, 'voice')}/bracelet/unregister`, om(['mac', s(a, 'mac')]), 0),
+    // mqtt_subscription_manager.dart:285; mqtt_pulses_mirror_service.dart:597-599: the macs keyed alike.
+    reply: (a) => ({
+      filters: ['gw/v1/galvanicvoice/+/bracelet/unregister/response'],
+      ours: (m) => macKey(member(m.payload, 'mac')) === macKey(a['mac']),
+      wait: { ms: BRACELET_UNREGISTER_WAIT_MS },
+    }),
   },
   ...(['register', 'unregister'] as const).map(
     (op): MqttRow => ({
       tool: `voice_${op}`,
       kind: 'mqtt',
-      description: `${op === 'register' ? 'Add' : 'Remove'} a Voice ${op === 'register' ? 'to' : 'from'} the boat through the master (…/voice/${op}).`,
+      description:
+        `${op === 'register' ? 'Add' : 'Remove'} a Voice ${op === 'register' ? 'to' : 'from'} the boat through the master (…/voice/${op}). ` +
+        `Waits up to ${(op === 'register' ? VOICE_REGISTER_WAIT_MS : VOICE_UNREGISTER_WAIT_MS) / 1000} s, as the app, for the master's …/voice/${op}/response for this target and returns it as received, or no_reply.` +
+        (op === 'register' ? ' Sent once: a reply naming another registration is returned, to call again with reg_epoch and reg_count.' : ''),
       // commissioning_handler.dart:562-569 payload, :623-650; reg_epoch and reg_count both or neither.
       input: z.object({ voice: level, target: z.string(), reg_epoch: z.string().optional(), reg_count: z.number().int().optional() }),
       build(a) {
@@ -751,6 +935,13 @@ export const CATALOGUE: readonly Row[] = [
           0,
         );
       },
+      // mqtt_subscription_manager.dart:290-291; device_actions.dart:241-242 (register, :235 bound),
+      // :1067-1068 (unregister, :996 bound): device_id compared lower-cased, any master.
+      reply: (a) => ({
+        filters: [`gw/v1/galvanicvoice/+/voice/${op}/response`],
+        ours: (m) => lower(member(m.payload, 'device_id')) === lower(a['target']),
+        wait: { ms: op === 'register' ? VOICE_REGISTER_WAIT_MS : VOICE_UNREGISTER_WAIT_MS },
+      }),
     }),
   ),
   {
@@ -1051,7 +1242,8 @@ export const CATALOGUE: readonly Row[] = [
   {
     tool: 'ota_command',
     kind: 'mqtt',
-    description: 'Install an update on a Voice (action install, optional bundle url) or ask its OTA status (galvanicvoice/<voice>/ota/command).',
+    description:
+      "Install an update on a Voice (action install, optional bundle url) or ask its OTA status (galvanicvoice/<voice>/ota/command). Returns once sent. The Voice answers on galvanicvoice/<voice>/ota/status; a satellite's answer does not reach the relay (firmware mqtt_client.h:852-856).",
     // ota_handler.dart:357-381 install (QoS 1, held), :394-403 status (QoS 0). With no url the app
     // adds the bundle url of the channel the Voice reports in gw/v1 ota/status (:367-372,
     // galvanicvoice#1409); no reported channel, or one that is not a plain name, sends no url.
