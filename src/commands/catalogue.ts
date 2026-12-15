@@ -10,9 +10,8 @@
 // through Volatile (the tests inject the fixture's values). Defaults are the
 // Dart publisher's own parameter defaults, cited on the row.
 //
-// EXCLUDED: the §6.4 entries with no app publisher, so no body to transcribe
-// (w3-decisions "the eleven §6.4 entries with no app publisher are NOT
-// built; listed for Piero").
+// Doc 0132 §6.4 lists exactly what is built: the eleven entries with no app
+// publisher were removed from it (Piero, 15 Dec 2026, §13 point 13).
 //
 // Author: Piero Zucchelli
 
@@ -1215,22 +1214,11 @@ export const CATALOGUE: readonly Row[] = [
 ];
 
 /** Doc 0132 §6.4 entries not built: no app publisher, so no body to transcribe. */
-export const EXCLUDED: readonly { name: string; why: string }[] = [
-  ...['publish_topology', 'reconnect_mqtt', 'factory_reset', 'install_update', 'set_emergency_volume_ceiling', 'leave_boat', 'rejoin'].map(
-    (v) => ({ name: `voice_command:${v}`, why: `no app publisher sends /cmd "${v}" (searched ${APP} and lib/features)` }),
-  ),
-  ...['rest_ota_install', 'rest_ota_install_channel', 'rest_reboot', 'rest_wifi'].map((t) => ({
-    name: t,
-    why: 'no app caller of this REST endpoint (telemetry_api.dart has none)',
-  })),
-];
-
 /** The Doc 0132 §6.4 names: every tool, and every voice_command verb. */
 export const DOC_6_4_NAMES: readonly string[] = [
   ...[
-    'check_update', 'publish_status', 'publish_topology', 'reconnect_mqtt', 'wifi_scan', 'wifi_list_saved', 'identify',
-    'factory_reset', 'install_update', 'set_volume', 'set_emergency_volume_ceiling', 'set_boat', 'update_boat', 'leave_boat',
-    'reboot', 'wifi_change', 'wifi_switch', 'wifi_forget', 'rejoin', 'wifi_forget_ssid', 'wifi_ap_mode', 'set_channel',
+    'check_update', 'publish_status', 'wifi_scan', 'wifi_list_saved', 'identify', 'set_volume', 'set_boat', 'update_boat',
+    'reboot', 'wifi_change', 'wifi_switch', 'wifi_forget', 'wifi_forget_ssid', 'wifi_set_order', 'wifi_ap_mode', 'set_channel',
     'wifi_change_boat', 'wifi_seal_boat_network', 'wifi_ap_password_key', 'wifi_ap_password_change',
   ].map((v) => `voice_command:${v}`),
   'voice_config_set', 'voice_param_set', 'voice_time_set', 'captain_settings_set', 'person_keys_deliver', 'boat_record_deliver',
@@ -1241,7 +1229,7 @@ export const DOC_6_4_NAMES: readonly string[] = [
   'zonewalk_control', 'sail_inventory_set', 'polar_filter_set', 'sailing_state_set', 'motion_exposure_override',
   'instrument_forget', 'crew_add', 'crew_remove', 'crew_merge', 'watch_schedule_set', 'watch_double_set', 'crew_photo_set',
   'crew_acknowledge', 'crew_presence_set', 'pulse_proposal_answer', 'ota_command', 'sim_zone_set', 'sim_daylight_set',
-  'rest_ota_install', 'rest_ota_install_channel', 'rest_reboot', 'rest_wifi', 'rest_phone_zone', 'maintenance_item_create',
+  'rest_phone_zone', 'maintenance_item_create',
   'maintenance_item_update', 'maintenance_item_delete', 'maintenance_event_create', 'maintenance_event_update',
   'maintenance_event_delete', 'log_note_create', 'log_note_update', 'log_note_delete', 'anchor_session_fuel_set',
 ];

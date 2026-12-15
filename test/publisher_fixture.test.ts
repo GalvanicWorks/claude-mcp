@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { type BuildCtx, CATALOGUE, DOC_6_4_NAMES, EXCLUDED, isRefused, row, VERBS, type Volatile } from '../src/commands/catalogue.js';
+import { type BuildCtx, CATALOGUE, DOC_6_4_NAMES, isRefused, row, VERBS, type Volatile } from '../src/commands/catalogue.js';
 
 const FIXTURE = new URL('../../test/fixtures/mcp_publisher_bodies.json', import.meta.url);
 const PROV = new URL('../../test/fixtures/PROVENANCE-publishers.md', import.meta.url);
@@ -96,7 +96,7 @@ test('FX2 every REST fixture case is built byte for byte', () => {
   }
 });
 
-test('FX3 catalogue and fixture cover each other; every §6.4 name is built or excluded', () => {
+test('FX3 catalogue and fixture cover each other; Doc 0132 §6.4 is exactly what is built', () => {
   const f = fixture();
   const cased = new Set<string>([...f.mqtt, ...f.rest].map((c: Json) => c.tool as string));
   for (const r of CATALOGUE) assert.ok(cased.has(r.tool), `tool ${r.tool} has no fixture case`);
@@ -104,11 +104,11 @@ test('FX3 catalogue and fixture cover each other; every §6.4 name is built or e
   const verbs = new Set<string>(f.mqtt.filter((c: Json) => c.tool === 'voice_command').map((c: Json) => c.args.verb as string));
   for (const v of Object.keys(VERBS)) assert.ok(verbs.has(v), `verb ${v} has no fixture case`);
   const built = new Set<string>([...CATALOGUE.map((r) => r.tool), ...Object.keys(VERBS).map((v) => `voice_command:${v}`)]);
-  const excluded = new Set(EXCLUDED.map((e) => e.name));
-  for (const n of DOC_6_4_NAMES) {
-    assert.ok(built.has(n) !== excluded.has(n), `${n}: built ${built.has(n)}, excluded ${excluded.has(n)}`);
-  }
-  assert.equal(EXCLUDED.length, 11);
+  // Doc 0132 §6.4 and what is built are the same set (Piero, 15 Dec 2026, §13 point 13).
+  const doc = new Set(DOC_6_4_NAMES);
+  for (const n of doc) assert.ok(built.has(n), `${n}: in Doc 0132 §6.4, not built`);
+  // voice_command itself is listed by its verbs.
+  for (const n of built) if (n !== 'voice_command') assert.ok(doc.has(n), `${n}: built, not in Doc 0132 §6.4`);
 });
 
 test('FX4 a free-form integer-valued number is written as an integer (JSON.parse drops ".0")', () => {
