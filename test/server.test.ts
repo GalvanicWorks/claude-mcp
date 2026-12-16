@@ -343,6 +343,12 @@ test('(F) SV4 stdio: initialize + tools/list; every stdout line is a JSON-RPC me
     const lines = out.split('\n').filter((l) => l.length > 0);
     assert.ok(lines.length >= 3, out);
     for (const l of lines) assert.equal((JSON.parse(l) as { jsonrpc: string }).jsonrpc, '2.0', l);
+    // The server reports the package's own version, found by the package's name: a rename
+    // of package.json that src/server.ts does not follow would report 0.0.0.
+    const init = lines.map((l) => JSON.parse(l) as { id?: number; result?: { serverInfo?: { name: string; version: string } } }).find((x) => x.id === 1);
+    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { name: string; version: string };
+    assert.equal(pkg.name, '@galvanicworks/galvanic-voice-mcp');
+    assert.deepEqual(init!.result!.serverInfo, { name: 'galvanic-voice', version: pkg.version });
     const list = lines.map((l) => JSON.parse(l) as { id?: number; result?: { tools?: { name: string }[] } }).find((x) => x.id === 2);
     assert.deepEqual(list!.result!.tools!.map((t) => t.name).sort(), EXPECTED);
     const logs = err.split('\n').filter((x) => x.startsWith('[galvanic-voice-mcp]'));

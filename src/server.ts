@@ -20,7 +20,7 @@ function packageVersion(): string {
   for (const rel of ['../package.json', '../../package.json']) {
     try {
       const p = JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8')) as { name?: unknown; version?: unknown };
-      if (p.name === '@galvanicworks/claude-mcp' && typeof p.version === 'string') return p.version;
+      if (p.name === '@galvanicworks/galvanic-voice-mcp' && typeof p.version === 'string') return p.version;
     } catch {
       // try the next location (dist/ or dist-test/src/)
     }
