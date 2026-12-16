@@ -313,7 +313,7 @@ test('(F) SV4 stdio: initialize + tools/list; every stdout line is a JSON-RPC me
   const dir = mkdtempSync(path.join(tmpdir(), 'gw-mcp-'));
   // An endpoint override makes the connector log one line at start.
   writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ endpoints: { weatherBase: 'http://127.0.0.1:1' } }));
-  const main = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.js');
+  const main = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'cli.js');
   const child = spawn(process.execPath, [main], { env: { ...process.env, GW_MCP_CONFIG_DIR: dir }, stdio: ['pipe', 'pipe', 'pipe'] });
   let out = '';
   let err = '';

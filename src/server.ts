@@ -5,31 +5,18 @@
 //
 // Author: Piero Zucchelli
 
-import { readFileSync } from 'node:fs';
-
 import { McpServer } from '@modelcontextprotocol/server';
 
 import type { Session } from './auth/session.js';
+import { ownPackage } from './package_info.js';
 import { registerCommandTools } from './tools/commands.js';
 import { registerMessageTools } from './tools/messages.js';
 import { registerReadTools } from './tools/read.js';
 import { registerSessionTools } from './tools/session.js';
 import { registerWeatherTools } from './tools/weather.js';
 
-function packageVersion(): string {
-  for (const rel of ['../package.json', '../../package.json']) {
-    try {
-      const p = JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8')) as { name?: unknown; version?: unknown };
-      if (p.name === '@galvanicworks/galvanic-voice-mcp' && typeof p.version === 'string') return p.version;
-    } catch {
-      // try the next location (dist/ or dist-test/src/)
-    }
-  }
-  return '0.0.0';
-}
-
 export function buildServer(session: Session, o: { fetch?: typeof fetch } = {}): McpServer {
-  const server = new McpServer({ name: 'galvanic-voice', version: packageVersion() });
+  const server = new McpServer({ name: 'galvanic-voice', version: ownPackage()?.version ?? '0.0.0' });
   registerSessionTools(server, session, session.log);
   registerReadTools(server, session);
   registerCommandTools(server, session);

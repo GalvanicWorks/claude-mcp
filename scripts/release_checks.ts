@@ -11,9 +11,14 @@
 // packProblems: the file list of `npm pack --dry-run --json` against package.json
 // "files": every unexpected file and every missing one.
 //
+// mcpbManifest: the manifest.json of the Claude Desktop extension
+// (galvanic-voice.mcpb, MCPB manifest 0.3), from package.json: Claude Desktop
+// runs the connector with the Node.js it ships, so its user installs nothing.
+//
 // CLI, built by npm test into dist-test/scripts/release_checks.js:
 //   readme <Doc 0133 path> <commit of the manual>   the README on stdout
 //   pack <file holding npm pack --dry-run --json>   a summary; exit 1 on a problem
+//   manifest <package.json path>                    the extension's manifest.json on stdout
 //
 // Author: Piero Zucchelli
 
@@ -74,8 +79,49 @@ export function packProblems(json: string): string[] {
   if (!Array.isArray(files)) return ['npm pack gave no file list'];
   const paths = files.map((f) => String((f as { path?: unknown }).path));
   const problems = paths.filter((p) => !TOP_FILES.includes(p) && !/^dist\/.+\.js$/.test(p)).map((p) => `unexpected: ${p}`);
-  for (const p of [...TOP_FILES, 'dist/main.js']) if (!paths.includes(p)) problems.push(`missing: ${p}`);
+  for (const p of [...TOP_FILES, 'dist/cli.js', 'dist/main.js']) if (!paths.includes(p)) problems.push(`missing: ${p}`);
   return problems;
+}
+
+export const REPO_URL = 'https://github.com/GalvanicWorks/galvanic-voice-mcp';
+/** The file the extension is published as, on every GitHub release (its "latest" link stays valid). */
+export const MCPB_FILE = 'galvanic-voice.mcpb';
+
+interface PackageJson {
+  name: string;
+  version: string;
+  description: string;
+  author: string;
+  license: string;
+  engines: { node: string };
+  bin: Record<string, string>;
+}
+
+export function mcpbManifest(pkg: PackageJson): Record<string, unknown> {
+  const entry = pkg.bin['galvanic-voice-mcp'];
+  if (entry === undefined) throw new Error('package.json has no bin galvanic-voice-mcp');
+  return {
+    manifest_version: '0.3',
+    // The name inside Claude, as for `claude mcp add galvanic-voice` (src/server.ts).
+    name: 'galvanic-voice',
+    display_name: 'Galvanic Voice',
+    version: pkg.version,
+    description: pkg.description,
+    author: { name: pkg.author },
+    repository: { type: 'git', url: REPO_URL },
+    homepage: REPO_URL,
+    documentation: `${REPO_URL}#readme`,
+    support: `${REPO_URL}/issues`,
+    license: pkg.license,
+    privacy_policies: [`${REPO_BLOB}PRIVACY.md`],
+    server: {
+      type: 'node',
+      entry_point: entry,
+      mcp_config: { command: 'node', args: [`\${__dirname}/${entry}`] },
+    },
+    tools_generated: true,
+    compatibility: { platforms: ['darwin', 'win32'], runtimes: { node: pkg.engines.node } },
+  };
 }
 
 function main(argv: string[]): number {
@@ -94,11 +140,15 @@ function main(argv: string[]): number {
       process.stdout.write(`pack: ${r.entryCount} files, ${r.size} B packed, ${r.unpackedSize} B unpacked\n`);
       return 0;
     }
+    if (cmd === 'manifest' && a !== undefined) {
+      process.stdout.write(`${JSON.stringify(mcpbManifest(JSON.parse(readFileSync(a, 'utf8')) as PackageJson), null, 2)}\n`);
+      return 0;
+    }
   } catch (e) {
     process.stderr.write(`refused: ${(e as Error).message}\n`);
     return 1;
   }
-  process.stderr.write('usage: release_checks.js readme <doc> <commit> | pack <npm pack --json file>\n');
+  process.stderr.write('usage: release_checks.js readme <doc> <commit> | pack <npm pack --json file> | manifest <package.json>\n');
   return 2;
 }
 

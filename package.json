@@ -1,6 +1,6 @@
 {
   "name": "@galvanicworks/galvanic-voice-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Galvanic Voice MCP connector",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Galvanic Works S.L.",
@@ -17,7 +17,7 @@
     "node": ">=22.13"
   },
   "bin": {
-    "galvanic-voice-mcp": "dist/main.js"
+    "galvanic-voice-mcp": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -38,6 +38,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/mcpb": "2.1.2",
     "@modelcontextprotocol/client": "2.5.0",
     "@types/multicast-dns": "7.2.4",
     "@types/node": "^22.0.0",

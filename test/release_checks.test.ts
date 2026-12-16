@@ -78,11 +78,12 @@ const pack = (paths: string[]): string =>
   JSON.stringify([{ entryCount: paths.length, size: 1, unpackedSize: 1, files: paths.map((path) => ({ path, size: 1, mode: 420 })) }]);
 
 test('RD4 npm pack file list', () => {
-  const good = ['LICENSE', 'PRIVACY.md', 'README.md', 'package.json', 'dist/main.js', 'dist/tools/read.js'];
+  const good = ['LICENSE', 'PRIVACY.md', 'README.md', 'package.json', 'dist/cli.js', 'dist/main.js', 'dist/tools/read.js'];
   assert.deepEqual(packProblems(pack(good)), []);
   assert.deepEqual(packProblems(pack([...good, 'test/fixtures/signed_write_vectors.json'])), ['unexpected: test/fixtures/signed_write_vectors.json']);
   assert.deepEqual(packProblems(pack([...good, 'dist/main.js.map'])), ['unexpected: dist/main.js.map']);
   assert.deepEqual(packProblems(pack(good.filter((p) => p !== 'README.md'))), ['missing: README.md']);
+  assert.deepEqual(packProblems(pack(good.filter((p) => p !== 'dist/cli.js'))), ['missing: dist/cli.js']);
   assert.deepEqual(packProblems('[]'), ['npm pack gave no file list']);
 });
 

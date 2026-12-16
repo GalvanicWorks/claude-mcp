@@ -3,7 +3,11 @@
 #   1. refuses when this repository or Doc 0133 has uncommitted changes;
 #   2. builds from an empty dist/ with the locked dependencies, and runs the tests;
 #   3. writes README.md from Doc 0133 (scripts/release_checks.ts readme);
-#   4. runs npm pack --dry-run --json and checks its file list (release_checks.ts pack).
+#   4. runs npm pack --dry-run --json and checks its file list (release_checks.ts pack);
+#   5. builds the Claude Desktop extension release/galvanic-voice.mcpb: dist/ with
+#      the production dependencies and manifest.json (release_checks.ts manifest),
+#      validated and packed by Anthropic's mcpb tool. Claude Desktop runs it with
+#      the Node.js it ships, so its user installs nothing else.
 # If step 4 fails, README.md is already rewritten: the tree is then dirty and a
 # rerun is refused until README.md is restored (git checkout README.md).
 # The version, "private" and the publication are WP-D1: nothing here publishes.
@@ -57,6 +61,17 @@ if ! { npm pack --dry-run --json > "$tmp/pack.json" && node dist-test/scripts/re
   echo "README.md was rewritten: git checkout README.md to retry" >&2
   exit 1
 fi
+
+stage="$tmp/mcpb"
+mkdir -p "$stage"
+cp -R dist package.json package-lock.json LICENSE README.md PRIVACY.md "$stage/"
+node dist-test/scripts/release_checks.js manifest package.json > "$stage/manifest.json"
+(cd "$stage" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund && rm package-lock.json)
+npx --no-install mcpb validate "$stage/manifest.json"
+mkdir -p release
+rm -f release/galvanic-voice.mcpb
+npx --no-install mcpb pack "$stage" release/galvanic-voice.mcpb
+echo "Claude Desktop extension: $here/release/galvanic-voice.mcpb"
 
 if [ -n "$(git status --porcelain -- README.md)" ]; then
   echo "README.md written from Doc 0133 at commit $commit of $source_repo: commit it"
