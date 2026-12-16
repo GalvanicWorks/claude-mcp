@@ -1,6 +1,6 @@
 {
   "name": "@galvanicworks/claude-mcp",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Galvanic Voice MCP connector",
   "license": "SEE LICENSE IN LICENSE",
@@ -45,5 +45,8 @@
     "@types/ws": "8.18.2",
     "mqtt-packet": "9.0.2",
     "typescript": "^5.7.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
