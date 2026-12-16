@@ -152,7 +152,7 @@ async function listedTools(): Promise<{ name: string; description?: string; outp
 }
 
 test("SV-F1 every read tool's description is non-empty and links docs/fields.md", async () => {
-  assert.equal(FIELDS_URL, 'https://github.com/GalvanicWorks/claude-mcp/blob/main/docs/fields.md');
+  assert.equal(FIELDS_URL, 'https://github.com/GalvanicWorks/galvanic-voice-mcp/blob/main/docs/fields.md');
   const tools = await listedTools();
   for (const name of READ_TOOLS) {
     const t = tools.find((x) => x.name === name);

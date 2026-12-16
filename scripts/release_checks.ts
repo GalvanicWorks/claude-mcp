@@ -20,7 +20,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const REPO_BLOB = 'https://github.com/GalvanicWorks/claude-mcp/blob/main/';
+export const REPO_BLOB = 'https://github.com/GalvanicWorks/galvanic-voice-mcp/blob/main/';
 /** The files of package.json "files", besides dist/, that a README link may name. */
 export const LINKABLE = ['PRIVACY.md', 'LICENSE'];
 /** The top-level files the package must carry, and the only ones it may carry. */

@@ -7,11 +7,11 @@
   "author": "Galvanic Works S.L.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GalvanicWorks/claude-mcp.git"
+    "url": "git+https://github.com/GalvanicWorks/galvanic-voice-mcp.git"
   },
-  "homepage": "https://github.com/GalvanicWorks/claude-mcp#readme",
+  "homepage": "https://github.com/GalvanicWorks/galvanic-voice-mcp#readme",
   "bugs": {
-    "url": "https://github.com/GalvanicWorks/claude-mcp/issues"
+    "url": "https://github.com/GalvanicWorks/galvanic-voice-mcp/issues"
   },
   "type": "module",
   "engines": {

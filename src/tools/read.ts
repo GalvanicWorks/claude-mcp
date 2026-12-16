@@ -52,7 +52,7 @@ export const FILTERS = {
 } as const;
 
 /** The full field table (decision P4 b): absolute, because docs/ is not in the npm package (package.json files). */
-export const FIELDS_URL = 'https://github.com/GalvanicWorks/claude-mcp/blob/main/docs/fields.md';
+export const FIELDS_URL = 'https://github.com/GalvanicWorks/galvanic-voice-mcp/blob/main/docs/fields.md';
 
 /** A read tool's description: its own text, then where the full table is. */
 export const withFields = (text: string): string => `${text} Every field, unit and absence rule: ${FIELDS_URL}`;

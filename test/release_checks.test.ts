@@ -24,8 +24,8 @@ const DOC = [
   '',
   '# Galvanic Voice MCP connector — user manual',
   '',
-  'The privacy notice is [PRIVACY.md](PRIVACY.md). Issues: <https://github.com/GalvanicWorks/claude-mcp/issues>.',
-  'Fields: [docs/fields.md](https://github.com/GalvanicWorks/claude-mcp/blob/main/docs/fields.md).',
+  'The privacy notice is [PRIVACY.md](PRIVACY.md). Issues: <https://github.com/GalvanicWorks/galvanic-voice-mcp/issues>.',
+  'Fields: [docs/fields.md](https://github.com/GalvanicWorks/galvanic-voice-mcp/blob/main/docs/fields.md).',
   '',
 ].join('\n');
 
@@ -40,7 +40,7 @@ test('RD1 README from the manual: no frontmatter, no internal document, no relat
   assert.equal(r.includes('Doc 0132') || r.includes('0132'), false);
   assert.deepEqual(relativeLinks(r), []);
   assert.ok(r.includes(`](${REPO_BLOB}PRIVACY.md)`));
-  assert.ok(r.includes('](https://github.com/GalvanicWorks/claude-mcp/blob/main/docs/fields.md)'));
+  assert.ok(r.includes('](https://github.com/GalvanicWorks/galvanic-voice-mcp/blob/main/docs/fields.md)'));
   assert.ok(r.includes(`at commit ${COMMIT} of its source repository`));
   assert.equal(r.includes('galvanicvoice commit'), false);
   assert.ok(r.includes('\n# Galvanic Voice MCP connector — user manual\n'));
