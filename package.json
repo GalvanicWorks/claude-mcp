@@ -1,7 +1,6 @@
 {
   "name": "@galvanicworks/galvanic-voice-mcp",
   "version": "0.1.0",
-  "private": true,
   "description": "Galvanic Voice MCP connector",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Galvanic Works S.L.",
