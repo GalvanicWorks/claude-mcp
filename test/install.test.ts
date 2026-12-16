@@ -62,6 +62,7 @@ test('IN3 the install scripts ask for the Node.js package.json "engines" asks fo
   const ps = repoFile('scripts/install.ps1');
   assert.ok(sh.includes(`NEED_MAJOR=${major}\n`) && sh.includes(`NEED_MINOR=${minor}\n`));
   assert.ok(ps.includes(`$NeedMajor = ${major}\n`) && ps.includes(`$NeedMinor = ${minor}\n`));
+  assert.ok(ps.includes('claude mcp add galvanic-voice -- cmd /c npx -y $Pkg'), 'Windows: npx through cmd /c');
   for (const s of [sh, ps]) {
     assert.ok(s.includes(`npx -y`) && s.includes(PKG.name));
     assert.ok(s.includes('claude mcp add galvanic-voice --'));

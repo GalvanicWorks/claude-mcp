@@ -96,11 +96,12 @@ if (Get-Command claude -ErrorAction SilentlyContinue) {
   if ($LASTEXITCODE -eq 0) {
     Write-Host 'The connector galvanic-voice is already in Claude Code.'
   } else {
-    & claude mcp add galvanic-voice -- npx -y $Pkg
+    # On Windows, Claude Code starts npx through cmd /c (npx is npx.cmd).
+    & claude mcp add galvanic-voice -- cmd /c npx -y $Pkg
     Write-Host 'Added to Claude Code. Start Claude Code and ask it to sign in to Galvanic Voice.'
   }
 } else {
   Write-Host 'Claude Code (the claude command) is not installed. Node.js is ready; add the connector with:'
-  Write-Host "  claude mcp add galvanic-voice -- npx -y $Pkg"
+  Write-Host "  claude mcp add galvanic-voice -- cmd /c npx -y $Pkg"
   Write-Host "In Claude Desktop, use the extension instead: $Mcpb"
 }
