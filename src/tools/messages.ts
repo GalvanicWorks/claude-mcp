@@ -214,10 +214,38 @@ function speakResult(o: NodeOutcome, id: string, idx: LibraryIndex | null, extra
   return notDone(o, body) ?? ok({ ...body, speak: reply(o) });
 }
 
-export async function messageSpeak(session: Session, a: { id: string; target?: string | undefined }, signal: AbortSignal): Promise<CallToolResult> {
+interface SpeakArgs {
+  id?: string | undefined;
+  target?: string | undefined;
+  parts?: { id: string; target?: string | undefined }[] | undefined;
+  chime?: boolean | undefined;
+}
+
+/**
+ * One stored message, or several parts started at the same instant on their own Voices
+ * (one Speak: one floor admission, one start_at). chime false plays no chime. parts and
+ * chime false are sent only to a master whose library index announces them
+ * (speak_options): an older master would speak one part, or chime, and say nothing.
+ */
+export async function messageSpeak(session: Session, a: SpeakArgs, signal: AbortSignal): Promise<CallToolResult> {
+  const multi = a.parts !== undefined;
+  if (multi === (a.id !== undefined) || (multi && a.target !== undefined) || (multi && a.parts!.length === 0)) {
+    return failure({ reason: 'bad_speak_input', body: 'either id (with an optional target) or a non-empty parts' });
+  }
+  const needs = [...(multi ? ['parts'] : []), ...(a.chime === false ? ['chime'] : [])];
   return writeSession(session, signal, [LIBRARY_TOPIC], async (io, w) => {
-    const o = await w.speak(a.target === undefined ? { id: a.id } : { id: a.id, target: a.target });
-    return speakResult(o, a.id, index(io));
+    const idx = index(io);
+    const announced = idx?.speak_options ?? [];
+    const missing = needs.filter((n) => !announced.includes(n));
+    if (missing.length > 0) return failure({ reason: 'speak_option_needs_update', body: { missing, speak_options: announced } });
+    const opts = a.chime === false ? { chime: false as const } : {};
+    if (multi) {
+      // The Voice names no part in a refusal: the body is the parts as asked.
+      const o = await w.speak({ parts: a.parts!, ...opts });
+      return notDone(o, { parts: a.parts }) ?? ok({ parts: a.parts, speak: reply(o) });
+    }
+    const o = await w.speak({ ...(a.target === undefined ? { id: a.id! } : { id: a.id!, target: a.target }), ...opts });
+    return speakResult(o, a.id!, idx);
   });
 }
 
@@ -351,8 +379,17 @@ export function registerMessageTools(server: McpServer, session: Session): void 
   server.registerTool(
     'message_speak',
     {
-      description: "Speaks a stored message on the Voices of its target (or the given one), in the boat's language. Owner only.",
-      inputSchema: z.object({ id: z.string().regex(/^[a-z0-9_]+$/), target: z.string().optional() }),
+      description:
+        "Speaks a stored message on the Voices of its target (or the given one), in the boat's language. " +
+        'Or, with parts instead of id, speaks several stored messages at the same instant, each on its own Voices ' +
+        '(target per part; one Voice in two parts is refused). chime false plays no chime before the clips. ' +
+        'parts and chime need a Voice that announces them. Owner only.',
+      inputSchema: z.object({
+        id: z.string().regex(/^[a-z0-9_]+$/).optional(),
+        target: z.string().optional(),
+        parts: z.array(z.object({ id: z.string().regex(/^[a-z0-9_]+$/), target: z.string().optional() })).optional(),
+        chime: z.boolean().optional(),
+      }),
     },
     async (a, ctx: ServerContext) => messageSpeak(session, a, ctx.mcpReq.signal),
   );

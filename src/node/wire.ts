@@ -45,9 +45,28 @@ export function defineBody(d: DefineFields): string {
  * require_held (W3 F4, firmware node_message.h Speak::require_held, appended): the master refuses
  * not_held, with `lacking`, unless every target it resolves holds the clip. Written only when true.
  */
-export function speakBody(s: { rid: string; id: string; target?: string; require_held?: true }): string {
-  const o: Record<string, unknown> = { rid: s.rid, id: s.id };
-  if (s.target !== undefined) o['target'] = s.target;
+/** One part of a multi-part Speak: a stored message and, optionally, its own target. */
+export interface SpeakPart {
+  id: string;
+  target?: string | undefined;
+}
+
+/** The Speak members: one message (id, target?) or several parts started together; chime false plays no chime. */
+export type SpeakFields = ({ id: string; target?: string } | { parts: SpeakPart[] }) & { require_held?: true; chime?: false };
+
+/**
+ * node_message.h parse_speak: with parts there is no top-level id or target, so a
+ * master that predates parts refuses it (bad_id) instead of speaking one part.
+ */
+export function speakBody(s: { rid: string } & SpeakFields): string {
+  const o: Record<string, unknown> = { rid: s.rid };
+  if ('parts' in s) {
+    o['parts'] = s.parts.map((p) => (p.target === undefined ? { id: p.id } : { id: p.id, target: p.target }));
+  } else {
+    o['id'] = s.id;
+    if (s.target !== undefined) o['target'] = s.target;
+  }
+  if (s.chime === false) o['chime'] = false;
   if (s.require_held === true) o['require_held'] = true;
   return JSON.stringify(o);
 }
@@ -97,6 +116,8 @@ export interface LibraryIndex {
   entries: IndexEntry[];
   /** W3 F4: the boat's language, optional (node_wire.h index_json); null when absent. */
   boat_lang: string | null;
+  /** The Speak members the master announces beyond the first ones (node_wire.h kSpeakOptions); [] when absent. */
+  speak_options: string[];
 }
 
 /** v must be 1 and entries an array (node_wire.h parse_index); rows without a string id and lang are skipped. */
@@ -117,5 +138,10 @@ export function parseIndex(payload: string): LibraryIndex | null {
     });
   }
   const bl = j['boat_lang'];
-  return { entries, boat_lang: typeof bl === 'string' && bl.length > 0 ? bl : null };
+  const so = j['speak_options'];
+  return {
+    entries,
+    boat_lang: typeof bl === 'string' && bl.length > 0 ? bl : null,
+    speak_options: Array.isArray(so) ? so.filter((x): x is string => typeof x === 'string') : [],
+  };
 }

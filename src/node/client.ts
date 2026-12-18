@@ -19,7 +19,7 @@ import { awaitAnswer, type Own } from '../write/answer.js';
 import type { Refusal } from '../write/refusal.js';
 import { type SignContext, type SignOutcome, signMqtt } from '../write/signer.js';
 import { hasNodeMessages } from './target.js';
-import { audioTopic, defineBody, type DefineFields, deleteBody, parseReply, type Reply, respTopic, speakBody, defineTopic, speakTopic, deleteTopic } from './wire.js';
+import { audioTopic, defineBody, type DefineFields, deleteBody, parseReply, type Reply, respTopic, speakBody, type SpeakFields, defineTopic, speakTopic, deleteTopic } from './wire.js';
 
 export type NodeOutcome =
   /** shadow: an own shadow:true refusal of the write seen before the reply (Doc 3321 §3.4: judged, not refused). */
@@ -85,7 +85,7 @@ export class NodeWriter {
     });
   }
 
-  async speak(s: { id: string; target?: string; require_held?: true }): Promise<NodeOutcome> {
+  async speak(s: SpeakFields): Promise<NodeOutcome> {
     const m = this.master();
     if (!m.ok) return { kind: 'not_sent', reason: m.reason };
     const rid = randomUUID();

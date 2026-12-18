@@ -361,6 +361,7 @@ page cover the topics the other tools read.
 | Field | Meaning and unit | Source |
 |---|---|---|
 | library `v`, `entries[]`, `boat_lang` | version 1; one entry per (id, lang); the language a Define must carry for a Speak to find it (absent when unset) | include/galvanicvoice/node/node_wire.h:142 |
+| library `speak_options` | the Speak members the master understands beyond `id`/`target`: `parts`, `chime` (absent on older firmware) | include/galvanicvoice/node/node_wire.h `kSpeakOptions` |
 | entry `id`, `lang`, `text`, `severity`, `target` | as defined | include/galvanicvoice/node/node_wire.h:150 |
 | entry `expires_ms`, `defined_ms` | epoch ms; `expires_ms` only when set | include/galvanicvoice/node/node_wire.h:155 |
 | entry `bytes`, `audio_sha256` | clip size in bytes; its SHA-256 | include/galvanicvoice/node/node_wire.h:156 |

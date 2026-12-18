@@ -48,6 +48,7 @@ interface Script {
   lib: { id: string; lang: string; held_by?: string[] }[];
   boatLang: string | null;
   refuse: string | null;
+  speakOptions: string[] | null;
 }
 
 function voice(h: Harness, o: Partial<Script> = {}) {
@@ -61,11 +62,12 @@ function voice(h: Harness, o: Partial<Script> = {}) {
     lib: [],
     boatLang: 'en',
     refuse: null,
+    speakOptions: null,
     ...o,
   };
   const b = h.relay.broker;
   const publishIndex = (live: boolean) => {
-    const idx = { v: 1, entries: s.lib.map((e) => ({ ...e, text: 't', severity: 'caution', target: 'all', bytes: 1, audio_sha256: SHA, defined_ms: 1, kid: 'k' })), ...(s.boatLang ? { boat_lang: s.boatLang } : {}) };
+    const idx = { v: 1, entries: s.lib.map((e) => ({ ...e, text: 't', severity: 'caution', target: 'all', bytes: 1, audio_sha256: SHA, defined_ms: 1, kid: 'k' })), ...(s.boatLang ? { boat_lang: s.boatLang } : {}), ...(s.speakOptions ? { speak_options: s.speakOptions } : {}) };
     b.retain(LIB, idx);
     if (live) b.publish(LIB, idx);
   };
@@ -537,4 +539,57 @@ test('C5-5 audio_path: the size is checked with stat before any read; a file tha
   const d = await call(x.m.client, 'message_define', { id: 'a', lang: 'en', text: 'Hi', audio_path: dir });
   assert.equal(d.s['reason'], 'bad_audio_input');
   assert.equal(x.h.relay.broker.published.length, 0);
+});
+
+test('MP1 parts and chime false: one Speak with parts (no top-level id or target) and chime false, to a master that announces them', async (t) => {
+  const x = await setup(t);
+  voice(x.h, { speakOptions: ['parts', 'chime'], lib: [{ id: 'a', lang: 'en', held_by: [V] }, { id: 'b', lang: 'en', held_by: [S2] }] });
+  const r = await call(x.m.client, 'message_speak', { parts: [{ id: 'a', target: 'SALON' }, { id: 'b', target: 'HELM' }], chime: false });
+  assert.equal(r.isError, false);
+  assert.deepEqual(r.s['parts'], [{ id: 'a', target: 'SALON' }, { id: 'b', target: 'HELM' }]);
+  const pubs = nodePubs(x.h);
+  assert.equal(pubs.length, 1, 'one Speak for every part');
+  assert.match(pubs[0]!.topic, /\/node\/speak$/);
+  const body = bodyOf(pubs[0]!.payload);
+  assert.deepEqual(body, { rid: body['rid'], parts: [{ id: 'a', target: 'SALON' }, { id: 'b', target: 'HELM' }], chime: false });
+  // chime true or absent: the plain body, as before.
+  const p = await call(x.m.client, 'message_speak', { id: 'a', chime: true });
+  assert.equal(p.isError, false);
+  const plain = bodyOf(nodePubs(x.h).at(-1)!.payload);
+  assert.deepEqual(plain, { rid: plain['rid'], id: 'a' });
+});
+
+test('MP2 a master that does not announce parts or chime: speak_option_needs_update, nothing published', async (t) => {
+  const x = await setup(t);
+  voice(x.h, { lib: [{ id: 'a', lang: 'en', held_by: [V] }] });
+  const r = await call(x.m.client, 'message_speak', { parts: [{ id: 'a' }] });
+  assert.equal(r.s['reason'], 'speak_option_needs_update');
+  assert.deepEqual(r.s['body'], { missing: ['parts'], speak_options: [] });
+  const c = await call(x.m.client, 'message_speak', { id: 'a', chime: false });
+  assert.deepEqual(c.s['body'], { missing: ['chime'], speak_options: [] });
+  assert.equal(nodePubs(x.h).length, 0);
+  // Announcing only parts still refuses chime false.
+  const y = await setup(t);
+  voice(y.h, { speakOptions: ['parts'], lib: [{ id: 'a', lang: 'en', held_by: [V] }] });
+  const d = await call(y.m.client, 'message_speak', { parts: [{ id: 'a' }], chime: false });
+  assert.deepEqual(d.s['body'], { missing: ['chime'], speak_options: ['parts'] });
+  assert.equal(nodePubs(y.h).length, 0);
+});
+
+test('MP3 local input: id and parts, neither, parts with a top-level target, empty parts → bad_speak_input, nothing published', async (t) => {
+  const x = await setup(t);
+  voice(x.h, { speakOptions: ['parts', 'chime'] });
+  for (const a of [{ id: 'a', parts: [{ id: 'b' }] }, {}, { parts: [{ id: 'a' }], target: 'HELM' }, { parts: [] }]) {
+    assert.equal((await call(x.m.client, 'message_speak', a)).s['reason'], 'bad_speak_input', JSON.stringify(a));
+  }
+  assert.equal(nodePubs(x.h).length, 0);
+});
+
+test('MP4 the master refuses parts_overlap: passed through as its word', async (t) => {
+  const x = await setup(t);
+  voice(x.h, { speakOptions: ['parts', 'chime'], speak: { why: 'parts_overlap' } });
+  const r = await call(x.m.client, 'message_speak', { parts: [{ id: 'a' }, { id: 'b', target: 'SALON' }] });
+  assert.equal(r.s['reason'], 'parts_overlap');
+  assert.deepEqual((r.s['body'] as Record<string, unknown>)['parts'], [{ id: 'a' }, { id: 'b', target: 'SALON' }]);
+  assert.equal((r.s['body'] as Record<string, unknown>)['langs'], undefined, 'no language lookup for a multi-part Speak');
 });
